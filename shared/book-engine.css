@@ -2450,13 +2450,62 @@ body.mode-redsheet .page-body .rs-revealed {
   .compare-grid { grid-template-columns: 1fr; }
 }
 
-/* Dual Diagram Style Switcher (Image vs. Editorial) */
-html[data-diagram-style="editorial"] .diagram-card--media {
+/* Dual Diagram Style Switcher (Image vs. Editorial, Global + Per-Diagram) */
+.diagram-pair {
+  position: relative;
+}
+
+.diagram-pair .diagram-card--media,
+.diagram-pair .ed-diagram {
+  position: relative;
+}
+
+html[data-diagram-style="editorial"] .diagram-pair:not([data-override="image"]) .diagram-card--media,
+.diagram-pair[data-override="editorial"] .diagram-card--media {
   display: none !important;
 }
 
-html:not([data-diagram-style="editorial"]) .diagram-editorial-alt {
+html:not([data-diagram-style="editorial"]) .diagram-pair:not([data-override="editorial"]) .diagram-editorial-alt,
+.diagram-pair[data-override="image"] .diagram-editorial-alt {
   display: none !important;
+}
+
+.diagram-mode-pill {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 4;
+  appearance: none;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-topbar);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  color: var(--ink-secondary);
+  font-family: var(--font-sans);
+  font-size: 0.66rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  cursor: pointer;
+  opacity: 0.78;
+  transition: opacity 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.diagram-mode-pill:hover {
+  opacity: 1;
+  border-color: var(--accent);
+  color: var(--accent-deep);
+}
+
+.diagram-mode-pill--ed {
+  top: 7px;
+  right: 8px;
+}
+
+.study-pill-btn.is-ed-mode {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent-deep);
 }
 
 /* Mobile Bottom Thumb Navigation (hidden on desktop) */

@@ -297,9 +297,11 @@
       pop.querySelectorAll('[data-set-diagram]').forEach((el) => {
         el.addEventListener('click', () => {
           this.diagramStyle = el.dataset.setDiagram;
+          document.querySelectorAll('.diagram-pair[data-override]').forEach((p) => p.removeAttribute('data-override'));
           this.applyAppearance();
           this.saveAppearance();
           this.renderAppearancePopover();
+          this.renderStudyBar();
         });
       });
     },
@@ -845,6 +847,11 @@
         ? spread.quizzes.filter((q) => typeof this.answers[q.id] === 'number' || typeof this.mockDraftAnswers[q.id] === 'number').length
         : 0;
       const lecProg = this.getLectureProgressText(spread);
+      const hasDiagrams = Boolean(
+        window.EDITORIAL_DIAGRAMS &&
+        ((spread.left || '') + (spread.right || '')).includes('diagram-card--media')
+      );
+      const isEdMode = this.diagramStyle === 'editorial';
 
       bar.innerHTML = `
         <div class="study-bar-group">
@@ -870,6 +877,7 @@
         </div>
         <div class="study-bar-group">
           ${lecProg ? `<span class="lecture-pace-meta" title="${this.escapeHtml(lecProg.nextTitle)}"><span>${lecProg.lecLabel}</span>${lecProg.nextLabel ? `<span class="lecture-pace-sep">·</span><span>${lecProg.nextLabel}</span>` : ''}</span>` : ''}
+          ${hasDiagrams ? `<button type="button" class="study-pill-btn ${isEdMode ? 'is-ed-mode' : ''}" id="btn-toggle-diagram-style" title="このページの図解表示を画像 / エディトリアル図で切替">${isEdMode ? '▤ 図: テキスト' : '🖼 図: 画像'}</button>` : ''}
           ${hasQuizzes ? `<button type="button" class="study-pill-btn study-pill-btn--reset" id="btn-reset-spread-quiz" ${answeredInSpread === 0 ? 'disabled' : ''} title="この演習ページの選択肢をすべてリセット">↺ 選択肢リセット${answeredInSpread > 0 ? ` (${answeredInSpread}/${spread.quizzes.length})` : ''}</button>` : ''}
           <button type="button" class="study-pill-btn ${meta ? meta.pillCls : ''}" id="btn-toggle-sticky">
             ${meta ? `付箋: ${meta.label}${sticky.note ? '（メモあり）' : ''}` : '＋ 付箋・メモ'}
@@ -930,6 +938,15 @@
         });
       });
 
+      bar.querySelector('#btn-toggle-diagram-style')?.addEventListener('click', () => {
+        this.diagramStyle = this.diagramStyle === 'editorial' ? 'image' : 'editorial';
+        document.querySelectorAll('.diagram-pair[data-override]').forEach((el) => el.removeAttribute('data-override'));
+        this.applyAppearance();
+        this.saveAppearance();
+        this.renderAppearancePopover();
+        this.renderStudyBar();
+      });
+
       bar.querySelector('#btn-reset-spread-quiz')?.addEventListener('click', () => {
         if (!hasQuizzes) return;
         spread.quizzes.forEach((q) => {
@@ -984,7 +1001,7 @@
       const lib = window.EDITORIAL_DIAGRAMS;
       if (!lib || !host) return;
       host.querySelectorAll('.diagram-card--media').forEach((card) => {
-        if (card.nextElementSibling?.classList.contains('diagram-editorial-alt')) return;
+        if (card.closest('.diagram-pair')) return;
         const img = card.querySelector('.diagram-img');
         if (!img) return;
         let key = img.dataset.diagramKey || '';
@@ -996,6 +1013,23 @@
         const edHtml = key ? lib[key] : null;
         if (!edHtml) return;
 
+        const pair = document.createElement('div');
+        pair.className = 'diagram-pair';
+        card.parentNode.insertBefore(pair, card);
+        pair.appendChild(card);
+
+        // Quick per-diagram switch button on image card
+        const toEdBtn = document.createElement('button');
+        toEdBtn.type = 'button';
+        toEdBtn.className = 'diagram-mode-pill';
+        toEdBtn.title = 'この図をエディトリアル図へ切替';
+        toEdBtn.textContent = '⇄ テキスト図';
+        toEdBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          pair.setAttribute('data-override', 'editorial');
+        });
+        card.appendChild(toEdBtn);
+
         const wrap = document.createElement('div');
         wrap.className = 'diagram-editorial-alt';
         wrap.innerHTML = edHtml;
@@ -1004,7 +1038,20 @@
         if (caption && edBox && !edBox.querySelector('.diagram-caption')) {
           edBox.appendChild(caption.cloneNode(true));
         }
-        card.insertAdjacentElement('afterend', wrap);
+
+        // Quick per-diagram switch button on editorial card
+        const toImgBtn = document.createElement('button');
+        toImgBtn.type = 'button';
+        toImgBtn.className = 'diagram-mode-pill diagram-mode-pill--ed';
+        toImgBtn.title = 'この図を画像図解へ切替';
+        toImgBtn.textContent = '⇄ 画像図';
+        toImgBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          pair.setAttribute('data-override', 'image');
+        });
+        if (edBox) edBox.appendChild(toImgBtn);
+
+        pair.appendChild(wrap);
       });
     },
 
