@@ -789,6 +789,11 @@
       const visibleDates = readDates.length > 4 ? readDates.slice(-4) : readDates;
       const hiddenCount = readDates.length - visibleDates.length;
 
+      const hasQuizzes = Array.isArray(spread.quizzes) && spread.quizzes.length > 0;
+      const answeredInSpread = hasQuizzes
+        ? spread.quizzes.filter((q) => typeof this.answers[q.id] === 'number' || typeof this.mockDraftAnswers[q.id] === 'number').length
+        : 0;
+
       bar.innerHTML = `
         <div class="study-bar-group">
           <button type="button" class="study-pill-btn ${readToday ? 'is-read' : ''}" id="btn-toggle-read" title="${readToday ? 'タップで今日分を取り消し' : 'タップで今日の日付を記録'}">
@@ -812,6 +817,7 @@
             </div>` : ''}
         </div>
         <div class="study-bar-group">
+          ${hasQuizzes ? `<button type="button" class="study-pill-btn study-pill-btn--reset" id="btn-reset-spread-quiz" ${answeredInSpread === 0 ? 'disabled' : ''} title="この演習ページの選択肢をすべてリセット">↺ 選択肢リセット${answeredInSpread > 0 ? ` (${answeredInSpread}/${spread.quizzes.length})` : ''}</button>` : ''}
           <button type="button" class="study-pill-btn ${meta ? meta.pillCls : ''}" id="btn-toggle-sticky">
             ${meta ? `付箋: ${meta.label}${sticky.note ? '（メモあり）' : ''}` : '＋ 付箋・メモ'}
           </button>
@@ -869,6 +875,20 @@
           this.renderStudyBar();
           this.renderToc();
         });
+      });
+
+      bar.querySelector('#btn-reset-spread-quiz')?.addEventListener('click', () => {
+        if (!hasQuizzes) return;
+        spread.quizzes.forEach((q) => {
+          delete this.answers[q.id];
+          delete this.mockDraftAnswers[q.id];
+          delete this.mockFlags[q.id];
+        });
+        if (spread.type === 'mock') {
+          this.mockSubmitted = false;
+        }
+        this.saveState();
+        this.renderCurrentSpread();
       });
 
       bar.querySelector('#btn-toggle-sticky')?.addEventListener('click', () => {
@@ -1354,7 +1374,10 @@
               <span class="quiz-num">${this.escapeHtml(q.label || q.id)}</span>
               <span class="quiz-scenario-tag">${this.escapeHtml(q.scenario || '')}</span>
             </div>
-            ${isMock ? `<button type="button" class="quiz-flag-btn ${isFlagged ? 'is-flagged' : ''}" data-flag-id="${q.id}">${isFlagged ? '⚑ 見直し中' : '⚐ 見直し'}</button>` : ''}
+            <div class="quiz-header-actions">
+              <button type="button" class="quiz-reset-btn ${showResult ? 'is-visible' : ''}" data-reset-quiz-id="${q.id}" title="この問題の選択をリセット">↺ やり直す</button>
+              ${isMock ? `<button type="button" class="quiz-flag-btn ${isFlagged ? 'is-flagged' : ''}" data-flag-id="${q.id}">${isFlagged ? '⚑ 見直し中' : '⚐ 見直し'}</button>` : ''}
+            </div>
           </div>
           <p class="quiz-stem">${this.escapeHtml(q.stem)}</p>
           <div class="quiz-options">
@@ -1396,6 +1419,27 @@
           card?.classList.toggle('is-flagged', Boolean(this.mockFlags[id]));
           btn.classList.toggle('is-flagged', Boolean(this.mockFlags[id]));
           btn.textContent = this.mockFlags[id] ? '⚑ 見直し中' : '⚐ 見直し';
+          if (isMock) this.updateMockScoreboard(spread);
+        });
+      });
+
+      host.querySelectorAll('[data-reset-quiz-id]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.resetQuizId;
+          delete this.answers[id];
+          delete this.mockDraftAnswers[id];
+          this.saveState();
+          const card = btn.closest('.quiz-card');
+          if (card) {
+            card.querySelectorAll('.quiz-option').forEach((b) => {
+              b.disabled = false;
+              b.classList.remove('is-correct', 'is-wrong', 'is-selected');
+            });
+            const exp = card.querySelector('.quiz-explanation');
+            if (exp) exp.classList.remove('is-visible', 'is-pass', 'is-fail');
+            btn.classList.remove('is-visible');
+          }
+          this.renderStudyBar();
           if (isMock) this.updateMockScoreboard(spread);
         });
       });
@@ -1442,6 +1486,8 @@
               });
             }
 
+            card.querySelector('[data-reset-quiz-id]')?.classList.add('is-visible');
+            this.renderStudyBar();
             if (isMock) this.updateMockScoreboard(spread);
           });
         });

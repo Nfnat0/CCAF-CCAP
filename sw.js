@@ -3,7 +3,7 @@
    Works on GitHub Pages subpath (relative URLs only)
    ========================================================================== */
 
-const CACHE_NAME = 'ccaf-ccap-pwa-v2';
+const CACHE_NAME = 'ccaf-ccap-pwa-v3';
 
 const CORE_ASSETS = [
   './',

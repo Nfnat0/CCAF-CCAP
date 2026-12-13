@@ -2128,6 +2128,46 @@ body.mode-redsheet .page-body .rs-revealed {
   font-size: 0.75rem;
 }
 
+.study-pill-btn--reset:disabled {
+  opacity: 0.4;
+  cursor: default;
+  pointer-events: none;
+}
+
+.quiz-header-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.quiz-reset-btn {
+  appearance: none;
+  display: none;
+  align-items: center;
+  gap: 3px;
+  font-family: var(--font-sans);
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  background: var(--bg-card);
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  padding: 2px 8px;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.quiz-reset-btn.is-visible {
+  display: inline-flex;
+}
+
+.quiz-reset-btn:hover {
+  color: var(--accent-deep);
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
 .read-date-picker-inline {
   display: none;
   align-items: center;
