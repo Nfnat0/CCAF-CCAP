@@ -33,20 +33,11 @@
         <p><code>@path/to/file.md</code> のインポート構文を使うことで、巨大な単一ファイルを避けつつモジュール構成を保てます。</p>
 
         <h2 class="section-heading"><span class="task-badge">Task 3.2</span> カスタム Slash Commands と Agent Skills</h2>
-        <div class="ed-diagram" role="img" aria-label="スラッシュコマンドはユーザーが明示的に起動し、スキルはタスク一致時に遅延ロードされる">
-          <div class="ed-title"><span>Slash Commands vs. Agent Skills</span><span class="ed-subtitle">Explicit Trigger vs. On-Demand Discovery</span></div>
-          <div class="ed-grid-2">
-            <div class="ed-card ed-card--accent">
-              <span class="ed-badge ed-badge--dark">Slash Command</span>
-              <div class="ed-code">.claude/commands/review-pr.md</div>
-              <div class="ed-note"><strong>起動：</strong>ユーザーが <code>/review-pr</code> と明示入力。<br><code>$ARGUMENTS</code> で引数を受け取り即時実行。</div>
-            </div>
-            <div class="ed-card ed-card--good">
-              <span class="ed-badge ed-badge--good">Agent Skill</span>
-              <div class="ed-code">.claude/skills/audit/SKILL.md</div>
-              <div class="ed-note"><strong>起動：</strong>タスク内容が <code>description</code> に一致した時だけ遅延ロード（コンテキスト節約）。</div>
-            </div>
-          </div>
+        <div class="diagram-card diagram-card--media">
+          <button type="button" class="diagram-img-wrap" aria-label="図3.2 を拡大表示">
+            <img class="diagram-img" src="assets/diagrams/d3-2-commands-vs-skills.webp" alt="Slash Commands（明示起動）と Agent Skills（タスク一致時のオンデマンド遅延読み込み）の比較" loading="lazy">
+            <span class="diagram-zoom-pill">🔍 拡大</span>
+          </button>
           <div class="diagram-caption">図3.2: スラッシュコマンドは人間が明示的に起動し、スキルは別ファイルとしてタスク一致時のみ自律読み込みされる。</div>
         </div>
         <p>コマンドは <code>$ARGUMENTS</code> で引数を受け取れます。DBマイグレーションや脆弱性監査の手順は Skills に置き、常時読み込まれる <code>CLAUDE.md</code> を肥大させません。</p>
@@ -279,20 +270,11 @@ paths:
         <p class="page-lead">本番システムにおけるプロンプトエンジニアリングは「うまく話しかける技術」ではなく、<strong>偽陽性（ノイズ）の削減</strong>と<strong>下流システムが壊れない厳密なデータ抽出</strong>を実現する工学です。</p>
 
         <h2 class="section-heading"><span class="task-badge">Task 4.1</span> 明示的基準とカテゴリ定義による偽陽性削減</h2>
-        <div class="ed-diagram" role="img" aria-label="曖昧なラベルは偽陽性を通し、明示的基準つきカテゴリは偽陽性を遮断する">
-          <div class="ed-title"><span>評価ルーブリックによる偽陽性（ノイズ）遮断</span><span class="ed-subtitle">Explicit Rubric vs. Vague Prompt</span></div>
-          <div class="ed-grid-2">
-            <div class="ed-card ed-card--bad">
-              <span class="ed-badge ed-badge--bad">✕ 曖昧な指示</span>
-              <div class="ed-code">「バグや改善点を全部見つけて」</div>
-              <div class="ed-note">命名の好み・推測まで通知 → <strong>偽陽性（False Positive）が大量通過</strong>し無視される。</div>
-            </div>
-            <div class="ed-card ed-card--good">
-              <span class="ed-badge ed-badge--good">✓ 基準つきカテゴリ定義</span>
-              <div class="ed-code">&lt;criteria&gt;critical / high / ignore&lt;/criteria&gt;</div>
-              <div class="ed-note">境界例＋除外条件（Negative Criteria）を明示 → <strong>偽陽性を正確に遮断</strong>。</div>
-            </div>
-          </div>
+        <div class="diagram-card diagram-card--media">
+          <button type="button" class="diagram-img-wrap" aria-label="図4.1 を拡大表示">
+            <img class="diagram-img" src="assets/diagrams/d4-1-explicit-criteria.webp" alt="曖昧なラベル（偽陽性ノイズ）と明示的な境界・除外条件つき基準（高精度トリアージ）の比較" loading="lazy">
+            <span class="diagram-zoom-pill">🔍 拡大</span>
+          </button>
           <div class="diagram-caption">図4.1: 曖昧なラベルは偽陽性を通し、境界と除外対象を明記したカテゴリ基準がノイズを止める。</div>
         </div>
         <p>自動コードレビューや分類では、命名の好みのような指摘（False Positives）が通ると、開発者はアラートを無視します。</p>

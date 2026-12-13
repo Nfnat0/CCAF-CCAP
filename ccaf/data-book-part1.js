@@ -241,26 +241,11 @@ for step in range(MAX_STEPS):
       `,
       right: `
         <h2 class="section-heading"><span class="task-badge">Task 1.4</span> 決定論的ワークフローと構造化ハンドオフ</h2>
-        <div class="ed-diagram" role="img" aria-label="自由記述は項目が欠け、構造化JSONは必須スキーマを保証する">
-          <div class="ed-title"><span>構造化ハンドオフ（Structured Handoff）比較</span><span class="ed-subtitle">Free-text vs. Schema JSON</span></div>
-          <div class="ed-grid-2">
-            <div class="ed-card ed-card--bad">
-              <span class="ed-badge ed-badge--bad">✕ 自由記述（罠）</span>
-              <div class="ed-code">「お客様が怒っています。
-たぶん返金が必要です。」</div>
-              <div class="ed-note"><strong>欠落：</strong><code>order_id</code> / 検証済み事実 / 次アクションが抜け落ち、後続が再調査に陥る。</div>
-            </div>
-            <div class="ed-card ed-card--good">
-              <span class="ed-badge ed-badge--good">✓ 構造化 JSON（採用）</span>
-              <div class="ed-code">{
-  <span class="k">"task_id"</span>: <span class="v">"T-18"</span>,
-  <span class="k">"status"</span>: <span class="v">"partial"</span>,
-  <span class="k">"facts"</span>: [<span class="v">"ORD-4821 確認済"</span>],
-  <span class="k">"next_action"</span>: <span class="v">"escalate"</span>
-}</div>
-              <div class="ed-note">必須キーをスキーマ検証でき、人間にも後続エージェントにも迷わず引き継げる。</div>
-            </div>
-          </div>
+        <div class="diagram-card diagram-card--media">
+          <button type="button" class="diagram-img-wrap" aria-label="図1.4 を拡大表示">
+            <img class="diagram-img" src="assets/diagrams/d1-4-structured-handoff.webp" alt="構造化ハンドオフ契約（自由記述の罠 vs. 厳密な JSON スキーマによる task_id・status・facts・next_action 保証）" loading="lazy">
+            <span class="diagram-zoom-pill">🔍 拡大</span>
+          </button>
           <div class="diagram-caption">図1.4: 自由記述は必須項目が欠けやすく、JSON スキーマで task_id・status・facts・next_action を保証する。</div>
         </div>
         <p>エージェント間や人間オペレーターへの引き継ぎ（Handoff）を自然言語の自由記述に任せると、必須項目の欠落や解釈ブレが発生します。JSON スキーマ等で<strong>構造化ハンドオフ</strong>を強制します。</p>
@@ -516,27 +501,11 @@ for step in range(MAX_STEPS):
         </ul>
 
         <h2 class="section-heading"><span class="task-badge">Task 2.2</span> MCP 構造化エラー応答と <code>isError</code></h2>
-        <div class="ed-diagram" role="img" aria-label="空の成功は isError false であり、isError true は構造化された失敗">
-          <div class="ed-title"><span>MCP 応答の使い分け — 空の成功 vs 構造化エラー</span><span class="ed-subtitle">isError Flag Semantics</span></div>
-          <div class="ed-grid-2">
-            <div class="ed-card ed-card--good">
-              <span class="ed-badge ed-badge--good">✓ 正常応答（0件ヒット）</span>
-              <div class="ed-code">{
-  <span class="k">"isError"</span>: <span class="v">false</span>,
-  <span class="k">"results"</span>: []
-}</div>
-              <div class="ed-note">検索結果が0件でもシステム障害ではない。無駄なリトライループを防ぐ。</div>
-            </div>
-            <div class="ed-card ed-card--bad">
-              <span class="ed-badge ed-badge--bad">! 構造化された失敗</span>
-              <div class="ed-code">{
-  <span class="k">"isError"</span>: <span class="v">true</span>,
-  <span class="k">"category"</span>: <span class="v">"validation"</span>,
-  <span class="k">"retryable"</span>: <span class="v">true</span>
-}</div>
-              <div class="ed-note">カテゴリと回復ヒントを返し、モデルが自律的に修正・再試行できる。</div>
-            </div>
-          </div>
+        <div class="diagram-card diagram-card--media">
+          <button type="button" class="diagram-img-wrap" aria-label="図2.2 を拡大表示">
+            <img class="diagram-img" src="assets/diagrams/d2-2-iserror-contract.webp" alt="MCP 応答の使い分け（空の結果は isError: false の正常応答、回復可能な失敗は isError: true の構造化エラー）" loading="lazy">
+            <span class="diagram-zoom-pill">🔍 拡大</span>
+          </button>
           <div class="diagram-caption">図2.2: 空の結果は isError: false の成功であり、isError: true は回復判断できる構造化エラーを返す。</div>
         </div>
         <p>ツール実行が失敗したとき、例外でエージェント全体をクラッシュさせたり、「Error 500」とだけ返したりしてはいけません。MCP の <strong><code>isError: true</code></strong> とともに、エージェントが次の行動を判断できる<strong>構造化エラーカテゴリ</strong>を返します。</p>
@@ -599,25 +568,11 @@ for step in range(MAX_STEPS):
         <h1 class="page-title">ツール配分・MCP アーキテクチャと最小権限設計</h1>
 
         <h2 class="section-heading"><span class="task-badge">Task 2.3</span> ツール配分と <code>tool_choice</code> モード</h2>
-        <div class="ed-diagram" role="img" aria-label="tool_choice の auto、any、tool 指定と拡張思考との併用制約">
-          <div class="ed-title"><span>tool_choice 3モードと Extended Thinking 制約</span><span class="ed-subtitle">Tool Selection Control</span></div>
-          <div class="ed-grid-3">
-            <div class="ed-card ed-card--good">
-              <span class="ed-badge ed-badge--good">auto（標準）</span>
-              <div class="ed-note">ツール呼出か通常回答かを Claude が自律判断。</div>
-              <span class="ed-pill">思考併用: OK</span>
-            </div>
-            <div class="ed-card ed-card--warn">
-              <span class="ed-badge ed-badge--warn">any（いずれか必須）</span>
-              <div class="ed-note">登録ツールのどれか1つを必ず呼び出させる。</div>
-              <span class="ed-pill">思考併用: 制約あり</span>
-            </div>
-            <div class="ed-card ed-card--accent">
-              <span class="ed-badge ed-badge--accent">tool（名前指定）</span>
-              <div class="ed-note">特定ツール <code>X</code> を強制。構造化抽出に最適。</div>
-              <span class="ed-pill">思考併用: 制約あり</span>
-            </div>
-          </div>
+        <div class="diagram-card diagram-card--media">
+          <button type="button" class="diagram-img-wrap" aria-label="図2.3 を拡大表示">
+            <img class="diagram-img" src="assets/diagrams/d2-3-tool-choice.webp" alt="tool_choice の3モード（auto / any / tool）比較と Extended Thinking 併用制約" loading="lazy">
+            <span class="diagram-zoom-pill">🔍 拡大</span>
+          </button>
           <div class="diagram-caption">図2.3: tool と any の強制は拡張思考との併用に制約があり、通常の対話は auto を基本とする。</div>
         </div>
         <p>1つのエージェントに 20〜30 個のツールを渡すと、スキーマだけで大量のトークンを消費し選択精度も急落します。各エージェントには責務に必要な <strong>最小限のツール（目安 4〜5 個程度）</strong> だけを配分します。</p>
@@ -650,25 +605,11 @@ for step in range(MAX_STEPS):
       `,
       right: `
         <h2 class="section-heading"><span class="task-badge">Task 2.5</span> 組み込みツールの安全な選定</h2>
-        <div class="ed-diagram" role="img" aria-label="影響範囲の小さい専用ツールを優先し、探索に Bash を乱用しない">
-          <div class="ed-title"><span>最小権限のツール選定（Blast Radius 最小化）</span><span class="ed-subtitle">Dedicated Tools First</span></div>
-          <div class="ed-layers">
-            <div class="ed-layer" data-tone="sage">
-              <div class="ed-layer-name">1. 探索・読み取り</div>
-              <div class="ed-layer-path">Glob / Grep / Read（副作用なし）</div>
-              <span class="ed-pill">最優先</span>
-            </div>
-            <div class="ed-layer" data-tone="slate">
-              <div class="ed-layer-name">2. ファイル編集</div>
-              <div class="ed-layer-path">Edit（差分修正） / Write（新規作成）</div>
-              <span class="ed-pill">範囲限定</span>
-            </div>
-            <div class="ed-layer" data-tone="amber">
-              <div class="ed-layer-name">3. シェル実行</div>
-              <div class="ed-layer-path">制限付き Bash（テスト・ビルドのみ）</div>
-              <span class="ed-pill">必要時のみ</span>
-            </div>
-          </div>
+        <div class="diagram-card diagram-card--media">
+          <button type="button" class="diagram-img-wrap" aria-label="図2.5 を拡大表示">
+            <img class="diagram-img" src="assets/diagrams/d2-5-builtin-tools.webp" alt="組み込みツールの安全な選定（探索は専用ツール Glob・Grep・Read を優先し、Bash はシェル必須作業のみに限定）" loading="lazy">
+            <span class="diagram-zoom-pill">🔍 拡大</span>
+          </button>
           <div class="diagram-caption">図2.5: 調べる仕事は Glob・Grep・Read を使い、Bash はシェルが不可欠な作業だけに限る。</div>
         </div>
         <p>Claude Code や Agent SDK の組み込みツールは、用途に応じて<strong>最も影響範囲（Blast Radius）が小さい専用ツール</strong>を選びます。</p>

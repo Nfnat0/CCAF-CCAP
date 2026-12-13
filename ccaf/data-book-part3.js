@@ -37,21 +37,11 @@
         </ul>
 
         <h2 class="section-heading"><span class="task-badge">Task 5.2</span> 自己申告確信度に頼らないエスカレーション</h2>
-        <div class="ed-diagram" role="img" aria-label="自己申告の確信度は較正されておらず棄却し、客観的トリガーでエスカレーションを決める">
-          <div class="ed-title"><span>エスカレーション判定の設計</span><span class="ed-subtitle">Objective Triggers Only</span></div>
-          <div class="ed-grid-2">
-            <div class="ed-card ed-card--bad">
-              <span class="ed-badge ed-badge--bad">✕ 罠：自己申告の確信度</span>
-              <div class="ed-code"><span class="m">confidence: "95%" → 自動続行</span></div>
-              <div class="ed-note">LLM の自己申告スコアは未較正。誤答時でも高確信度を返し、重大事故を見逃す。</div>
-            </div>
-            <div class="ed-card ed-card--good">
-              <span class="ed-badge ed-badge--good">✓ 採用：客観的トリガー</span>
-              <div class="ed-code">返金額 &gt; 上限 / ポリシー例外
-必須情報欠落 / 権限エラー / 人間要求</div>
-              <div class="ed-note">決定論的な条件一致で確実に人間オペレーターへ引き継ぐ。</div>
-            </div>
-          </div>
+        <div class="diagram-card diagram-card--media">
+          <button type="button" class="diagram-img-wrap" aria-label="図5.2 を拡大表示">
+            <img class="diagram-img" src="assets/diagrams/d5-2-objective-escalation.webp" alt="エスカレーション判定の設計（未較正の自己申告確信度 95% の罠 vs. 金額上限・権限エラー等の客観的トリガー）" loading="lazy">
+            <span class="diagram-zoom-pill">🔍 拡大</span>
+          </button>
           <div class="diagram-caption">図5.2: 自己申告の確信度に頼らず、金額・権限・欠落などの客観的トリガーでエスカレーションを決める。</div>
         </div>
         <p>LLM に「あなたの回答の自信度を 0〜100% で答えて」と聞いても、その数値は統計的に較正されておらず、誤答時でも平気で 95% と答えます。</p>
@@ -148,26 +138,11 @@
       `,
       right: `
         <h2 class="section-heading"><span class="task-badge">Task 5.6</span> 出典帰属（Provenance）と矛盾情報の安全な処理</h2>
-        <div class="ed-diagram" role="img" aria-label="統合後も主張ごとに source_url、doc_id、retrieved_at を保持し、引用欠落を防ぐ">
-          <div class="ed-title"><span>出典帰属（Provenance）の保持チェーン</span><span class="ed-subtitle">Preserve Citations Through Synthesis</span></div>
-          <div class="ed-flow">
-            <div class="ed-flow-node">
-              <span class="ed-badge ed-badge--dark">抽出主張</span>
-              <div class="ed-code"><span class="k">source_url</span>
-<span class="k">doc_id</span>
-<span class="k">retrieved_at</span></div>
-            </div>
-            <div class="ed-flow-arrow">→</div>
-            <div class="ed-flow-node ed-card--good">
-              <span class="ed-badge ed-badge--good">✓ 統合後も保持</span>
-              <div class="ed-code"><span class="k">claim</span> + <span class="v">3メタデータ</span>
-矛盾時は両説＋日時併記</div>
-            </div>
-            <div class="ed-flow-node ed-card--bad">
-              <span class="ed-badge ed-badge--bad">✕ 罠：引用欠落</span>
-              <div class="ed-note">統合時に出典を落とすと検証不能・矛盾の黙殺が起きる。</div>
-            </div>
-          </div>
+        <div class="diagram-card diagram-card--media">
+          <button type="button" class="diagram-img-wrap" aria-label="図5.6 を拡大表示">
+            <img class="diagram-img" src="assets/diagrams/d5-6-provenance-chain.webp" alt="出典帰属（Provenance）の保持チェーン（統合後も source_url・doc_id・retrieved_at と矛盾情報の両説を保持）" loading="lazy">
+            <span class="diagram-zoom-pill">🔍 拡大</span>
+          </button>
           <div class="diagram-caption">図5.6: 統合後も主張ごとに source_url・doc_id・retrieved_at を保持し、引用を落とした統合レポートを避ける。</div>
         </div>
         <p>マルチエージェント調査や RAG で複数ソースを統合する際、最も危険なのは<strong>「情報の出どころが消えること」</strong>と<strong>「矛盾する事実を勝手に丸め込むこと」</strong>です。</p>
@@ -281,34 +256,11 @@
         <h1 class="page-title">6つの公式本番シナリオと設計パターン総整理</h1>
         <p class="page-lead">CCAF 本試験では、以下 6 つの本番想定シナリオから <strong>4 シナリオ</strong> が選出され、各シナリオに紐づく設問群が出題されます。どのドメインの知識がどう組み合わさるかを一気に整理しましょう。</p>
 
-        <div class="ed-diagram" role="img" aria-label="6つの公式シナリオと中核アーキテクチャパターンの対応マップ">
-          <div class="ed-title"><span>6公式シナリオ × 必出アーキテクチャ対応マップ</span><span class="ed-subtitle">4 of 6 Scenarios Selected on Exam</span></div>
-          <div class="ed-matrix">
-            <div class="ed-scenario">
-              <div class="ed-scenario-head"><span>Customer Support Agent</span><span class="ed-badge ed-badge--accent">S1</span></div>
-              <div class="ed-scenario-pattern">PreToolUse 返金上限ガード ＋ Case Facts</div>
-            </div>
-            <div class="ed-scenario">
-              <div class="ed-scenario-head"><span>Code Gen (Claude Code)</span><span class="ed-badge ed-badge--good">S2</span></div>
-              <div class="ed-scenario-pattern">階層型 CLAUDE.md ＋ Plan Mode / TDD</div>
-            </div>
-            <div class="ed-scenario">
-              <div class="ed-scenario-head"><span>Multi-Agent Research</span><span class="ed-badge ed-badge--accent">S3</span></div>
-              <div class="ed-scenario-pattern">Hub-and-Spoke ＋ 出典帰属（Provenance）</div>
-            </div>
-            <div class="ed-scenario">
-              <div class="ed-scenario-head"><span>Developer Productivity</span><span class="ed-badge ed-badge--warn">S4</span></div>
-              <div class="ed-scenario-pattern">分割パス探索 ＋ Scratchpad 集約</div>
-            </div>
-            <div class="ed-scenario">
-              <div class="ed-scenario-head"><span>Claude Code for CI/CD</span><span class="ed-badge ed-badge--good">S5</span></div>
-              <div class="ed-scenario-pattern">非対話実行 (-p) ＋ 独立マルチパスレビュー</div>
-            </div>
-            <div class="ed-scenario">
-              <div class="ed-scenario-head"><span>Structured Extraction</span><span class="ed-badge ed-badge--warn">S6</span></div>
-              <div class="ed-scenario-pattern">Strict Schema / Nullable ＋ Batches API</div>
-            </div>
-          </div>
+        <div class="diagram-card diagram-card--media">
+          <button type="button" class="diagram-img-wrap" aria-label="図6 を拡大表示">
+            <img class="diagram-img" src="assets/diagrams/d6-scenarios-matrix.webp" alt="CCAF 6つの公式シナリオ（S1〜S6）と必須アーキテクチャパターンの対応マップ" loading="lazy">
+            <span class="diagram-zoom-pill">🔍 拡大</span>
+          </button>
           <div class="diagram-caption">図6: 6つの公式シナリオそれぞれで中核となる必須アーキテクチャパターンの早見表。</div>
         </div>
 
