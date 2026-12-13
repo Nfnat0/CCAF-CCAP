@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>CCAF 完全攻略本 — Claude Certified Architect – Foundations</title>
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="../icons/apple-touch-icon-ccaf.png">
+  <meta name="theme-color" content="#FAF9F5">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="CCAF 攻略本">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23D97757'/%3E%3Cpath d='M14 0h4v64h-4a14 14 0 0 1-14-14V14A14 14 0 0 1 14 0z' fill='%23B85A3A'/%3E%3Ctext x='36' y='45' text-anchor='middle' font-family='Georgia,serif' font-weight='700' font-size='38' fill='%23FAF9F5'%3EF%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=M+PLUS+Rounded+1c:wght@400;500;700&family=Newsreader:ital,opsz,wght@0,6..72,600;0,6..72,700;1,6..72,500&family=Noto+Sans+JP:wght@400;500;600;700&family=Shippori+Mincho:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../shared/theme-anthropic.css">
+  <link rel="stylesheet" href="../shared/book-engine.css">
+  <link rel="stylesheet" href="../shared/mindmap-engine.css">
+</head>
+<body class="mode-fit">
+  <!-- Compact Single-Row Top Bar -->
+  <header class="book-topbar">
+    <div class="topbar-left">
+      <button type="button" class="topbar-btn" id="btn-toc" aria-label="目次を開く">目次 (T)</button>
+      <a class="topbar-brand" href="../index.html" title="ライブラリ表紙へ戻る">
+        <span class="brand-mark">C</span>
+        <span>CCAF 完全攻略本</span>
+      </a>
+    </div>
+
+    <div class="topbar-center">
+      <button type="button" class="topbar-btn topbar-btn--accent" id="btn-mindmap">全体マップ (M)</button>
+      <button type="button" class="topbar-btn" id="btn-flashcards" title="Exam Trap 一問一答フラッシュカード">カード演習</button>
+      <button type="button" class="topbar-btn topbar-btn--redsheet" id="btn-redsheet" aria-pressed="false" title="重要用語を隠して暗記チェック (R)">赤シート (R)</button>
+      <button type="button" class="topbar-btn is-active" id="btn-fit" aria-pressed="true" title="1画面フィット / 縦スクロール切替 (F)">1画面フィット</button>
+      <span class="topbar-progress" id="topbar-progress">1 / 21</span>
+    </div>
+
+    <div class="topbar-right">
+      <div class="topbar-search-wrap">
+        <span class="topbar-search-icon" aria-hidden="true">/</span>
+        <input type="search" id="book-search" class="topbar-search" placeholder="本書・付箋を検索…" aria-label="本書内を検索">
+        <div id="search-results" class="search-results" role="region" aria-label="検索結果"></div>
+      </div>
+      <button type="button" class="topbar-btn" id="btn-study-log" title="付箋一覧・読了率・学習時間 (L)">学習記録 (L)</button>
+      <button type="button" class="topbar-btn" id="btn-appearance" aria-haspopup="true" aria-expanded="false" title="テーマ・フォント・文字サイズを変更">Aa 表示</button>
+      <button type="button" class="topbar-btn topbar-mode-btn" id="btn-layout-mode" aria-pressed="false">単ページ</button>
+    </div>
+  </header>
+
+  <!-- Appearance (Theme & Font) Popover -->
+  <div class="appearance-popover" id="appearance-popover" role="dialog" aria-label="テーマとフォント設定"></div>
+
+  <!-- Floating Text Highlighter Popover -->
+  <div class="hl-popover" id="hl-popover" role="toolbar" aria-label="蛍光マーカー">
+    <span class="hl-pop-label">マーカー</span>
+    <button type="button" class="hl-pop-btn hl-pop-btn--yellow" data-hl-color="yellow" aria-label="イエローマーカー"></button>
+    <button type="button" class="hl-pop-btn hl-pop-btn--terracotta" data-hl-color="terracotta" aria-label="テラコッタマーカー"></button>
+    <button type="button" class="hl-pop-btn hl-pop-btn--sage" data-hl-color="sage" aria-label="セージマーカー"></button>
+  </div>
+
+  <!-- Shared Backdrop for Drawers -->
+  <div class="toc-backdrop" id="toc-backdrop"></div>
+
+  <!-- Left Off-canvas Table of Contents Drawer -->
+  <aside class="toc-drawer" id="toc-drawer" aria-label="目次">
+    <div class="toc-header">
+      <h2>目次 — CCAF</h2>
+      <button type="button" class="topbar-btn" id="btn-toc-close" aria-label="目次を閉じる">閉じる</button>
+    </div>
+    <nav class="toc-list" id="toc-list"></nav>
+    <div class="toc-footer">
+      <a href="../ccap/index.html" style="font-size:0.78rem;font-weight:600">→ CCAP（上位）へ切替</a>
+      <button type="button" class="topbar-btn" id="btn-reset-progress">全リセット</button>
+    </div>
+  </aside>
+
+  <!-- Right Slide-over Study Log & Sticky Notes Drawer -->
+  <aside class="study-drawer" id="study-drawer" aria-label="学習記録と付箋一覧">
+    <div class="toc-header">
+      <h2>学習記録・付箋</h2>
+      <button type="button" class="topbar-btn" id="btn-study-close" aria-label="学習記録を閉じる">閉じる</button>
+    </div>
+    <div class="study-drawer-body" id="study-drawer-body"></div>
+  </aside>
+
+  <!-- Subtle Edge Page-Turn Controls -->
+  <button type="button" class="edge-turn edge-turn--prev" id="btn-edge-prev" aria-label="前の見開きへ">‹</button>
+  <button type="button" class="edge-turn edge-turn--next" id="btn-edge-next" aria-label="次の見開きへ">›</button>
+
+  <!-- Two-Page Spread Book Stage (Full-width & Zero Outer Scroll by Default) -->
+  <main class="book-stage">
+    <div class="page-study-bar" id="page-study-bar"></div>
+    <div class="sticky-editor-card" id="sticky-editor-card"></div>
+
+    <div class="spread-wrapper" id="spread-host"></div>
+
+    <nav class="spread-nav" aria-label="見開きインジケータ">
+      <div class="nav-dots" id="nav-dots"></div>
+    </nav>
+  </main>
+
+  <!-- Zero-build Scripts (Works directly over file:// and http://) -->
+  <script src="../shared/pwa-register.js"></script>
+  <script src="../shared/mindmap-engine.js"></script>
+  <script src="../shared/book-engine.js"></script>
+  <script src="data-mindmap.js"></script>
+  <script src="data-book-part1.js"></script>
+  <script src="data-book-part2.js"></script>
+  <script src="data-book-part3.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (window.BookEngine && window.BOOK_DATA) {
+        window.BookEngine.init(window.BOOK_DATA);
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,368 @@
+/* ==========================================================================
+   Anthropic Editorial Book Theme (Shared by CCAF / CCAP)
+   Warm Pampas paper, Charcoal ink, Claude Terracotta accents
+   ========================================================================== */
+
+:root {
+  /* Core Anthropic Brand Palette */
+  --bg-desk: #E8E3D9;
+  --bg-desk-subtle: #DFD9CC;
+  --bg-paper: #FAF9F5;
+  --bg-paper-right: #F8F6F0;
+  --bg-surface: #F2EFE7;
+  --bg-surface-strong: #EAE5D9;
+  --bg-code: #1C1B19;
+  --bg-code-header: #262522;
+
+  /* Ink & Typography Colors */
+  --ink-primary: #141413;
+  --ink-body: #2A2926;
+  --ink-secondary: #5E5C56;
+  --ink-muted: #88857D;
+  --ink-on-dark: #F4F2EC;
+
+  /* Brand Terracotta Accent */
+  --accent: #D97757;
+  --accent-deep: #C15F3C;
+  --accent-soft: #F6E6DF;
+  --accent-border: #E8B8A5;
+
+  /* Domain Earth-Tone Accents (Harmonized with Anthropic Warm Palette) */
+  --d1-color: #C15F3C; /* Domain 1 (Terracotta) */
+  --d1-soft: #F7E8E1;
+  --d2-color: #3D637A; /* Domain 2 (Slate Blue) */
+  --d2-soft: #E5EFF4;
+  --d3-color: #466D5E; /* Domain 3 (Deep Sage) */
+  --d3-soft: #E5F0EB;
+  --d4-color: #A6732E; /* Domain 4 (Warm Ochre) */
+  --d4-soft: #F5ECDC;
+  --d5-color: #744E63; /* Domain 5 (Muted Plum) */
+  --d5-soft: #F1E8ED;
+  --d6-color: #54627B; /* Domain 6 (Indigo Slate) */
+  --d6-soft: #E9EDF4;
+  --d7-color: #6B6A3A; /* Domain 7 (Olive Moss) */
+  --d7-soft: #F0EFE2;
+
+  /* Semantic Status */
+  --ok-color: #356B52;
+  --ok-soft: #E6F2EC;
+  --warn-color: #A66524;
+  --warn-soft: #F8ECE0;
+  --err-color: #B43E35;
+  --err-soft: #F9E6E4;
+
+  /* Borders & Rules */
+  --border-hairline: #E2DDD2;
+  --border-strong: #CFC8B9;
+
+  /* Book Physicality & Shadows */
+  --shadow-book:
+    0 24px 60px -16px rgba(20, 20, 19, 0.22),
+    0 8px 20px -8px rgba(20, 20, 19, 0.12),
+    0 1px 3px rgba(20, 20, 19, 0.08);
+  --shadow-floating: 0 12px 32px -8px rgba(20, 20, 19, 0.18);
+  --gutter-shadow-left: linear-gradient(
+    to left,
+    rgba(20, 20, 19, 0.09) 0%,
+    rgba(20, 20, 19, 0.03) 14px,
+    rgba(20, 20, 19, 0) 36px
+  );
+  --gutter-shadow-right: linear-gradient(
+    to right,
+    rgba(20, 20, 19, 0.07) 0%,
+    rgba(20, 20, 19, 0.02) 12px,
+    rgba(20, 20, 19, 0) 32px
+  );
+
+  /* Typography */
+  --font-serif: 'Newsreader', 'Shippori Mincho', 'Hiragino Mincho ProN', 'Yu Mincho', Georgia, serif;
+  --font-sans: 'Inter', 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', 'SF Mono', 'Menlo', ui-monospace, monospace;
+  --font-heading: var(--font-serif);
+  --font-body: var(--font-sans);
+
+  /* Adaptive Component Surfaces */
+  --bg-card: #FFFFFF;
+  --bg-ed-canvas: var(--bg-paper);
+  --bg-ed-code: #F5F3EC;
+  --ed-dot: rgba(20, 20, 19, 0.055);
+  --bg-topbar: rgba(250, 249, 245, 0.92);
+  --bg-pill: #F2EFE7;
+
+  /* Radii & Spacing */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --topbar-height: 54px;
+}
+
+/* --------------------------------------------------------------------------
+   Theme Presets (data-theme on <html>)
+   -------------------------------------------------------------------------- */
+[data-theme="dark"] {
+  --bg-desk: #111110;
+  --bg-desk-subtle: #181816;
+  --bg-paper: #1C1B19;
+  --bg-paper-right: #1F1E1B;
+  --bg-surface: #252420;
+  --bg-surface-strong: #2F2D28;
+  --bg-code: #121210;
+  --bg-code-header: #1A1917;
+
+  --ink-primary: #F3F1EA;
+  --ink-body: #DCD9CF;
+  --ink-secondary: #A6A297;
+  --ink-muted: #7C786E;
+  --ink-on-dark: #F4F2EC;
+
+  --accent: #E38464;
+  --accent-deep: #EB9578;
+  --accent-soft: rgba(227, 132, 100, 0.16);
+  --accent-border: rgba(227, 132, 100, 0.36);
+
+  --d1-color: #E38464;
+  --d1-soft: rgba(227, 132, 100, 0.15);
+  --d2-color: #6EA3C2;
+  --d2-soft: rgba(110, 163, 194, 0.15);
+  --d3-color: #6FB094;
+  --d3-soft: rgba(111, 176, 148, 0.15);
+  --d4-color: #DCA453;
+  --d4-soft: rgba(220, 164, 83, 0.15);
+  --d5-color: #BA8BA5;
+  --d5-soft: rgba(186, 139, 165, 0.15);
+  --d6-color: #8BA2CC;
+  --d6-soft: rgba(139, 162, 204, 0.15);
+  --d7-color: #B4B274;
+  --d7-soft: rgba(180, 178, 116, 0.15);
+
+  --ok-color: #68B88E;
+  --ok-soft: rgba(104, 184, 142, 0.14);
+  --warn-color: #E0A354;
+  --warn-soft: rgba(224, 163, 84, 0.15);
+  --err-color: #E57A73;
+  --err-soft: rgba(229, 122, 115, 0.15);
+
+  --border-hairline: #32302B;
+  --border-strong: #47443D;
+
+  --bg-card: #24231F;
+  --bg-ed-canvas: #191816;
+  --bg-ed-code: #141311;
+  --ed-dot: rgba(255, 255, 255, 0.06);
+  --bg-topbar: rgba(24, 23, 21, 0.92);
+  --bg-pill: #2F2D28;
+
+  --shadow-book:
+    0 28px 70px -16px rgba(0, 0, 0, 0.65),
+    0 8px 24px -8px rgba(0, 0, 0, 0.45),
+    0 0 0 1px rgba(255, 255, 255, 0.05);
+  --shadow-floating: 0 14px 36px -8px rgba(0, 0, 0, 0.55);
+  --gutter-shadow-left: linear-gradient(to left, rgba(0, 0, 0, 0.42) 0%, rgba(0, 0, 0, 0.14) 14px, rgba(0, 0, 0, 0) 36px);
+  --gutter-shadow-right: linear-gradient(to right, rgba(0, 0, 0, 0.34) 0%, rgba(0, 0, 0, 0.10) 12px, rgba(0, 0, 0, 0) 32px);
+}
+
+[data-theme="sepia"] {
+  --bg-desk: #DFD3BC;
+  --bg-desk-subtle: #D5C7AC;
+  --bg-paper: #F7EFE0;
+  --bg-paper-right: #F4EAD6;
+  --bg-surface: #EDE1CA;
+  --bg-surface-strong: #E4D5B9;
+  --bg-code: #231D17;
+  --bg-code-header: #2E261E;
+
+  --ink-primary: #261C14;
+  --ink-body: #3A2E23;
+  --ink-secondary: #685847;
+  --ink-muted: #8E7D6A;
+
+  --accent: #B85D38;
+  --accent-deep: #9E4A27;
+  --accent-soft: #EFE0D1;
+  --accent-border: #D9B093;
+
+  --border-hairline: #DECFAF;
+  --border-strong: #CAB894;
+
+  --bg-card: #FBF6EB;
+  --bg-ed-canvas: #F3E9D4;
+  --bg-ed-code: #EAE0CA;
+  --ed-dot: rgba(43, 33, 24, 0.06);
+  --bg-topbar: rgba(247, 239, 224, 0.93);
+  --bg-pill: #EAE0CA;
+}
+
+[data-theme="swiss"] {
+  --bg-desk: #E7EAEE;
+  --bg-desk-subtle: #DCE0E6;
+  --bg-paper: #FFFFFF;
+  --bg-paper-right: #FCFDFF;
+  --bg-surface: #F4F6F9;
+  --bg-surface-strong: #E9EDF3;
+  --bg-code: #14171F;
+  --bg-code-header: #1D222E;
+
+  --ink-primary: #111318;
+  --ink-body: #272B35;
+  --ink-secondary: #565D6D;
+  --ink-muted: #808899;
+
+  --accent: #2B6291;
+  --accent-deep: #1E4B72;
+  --accent-soft: #E6F0F8;
+  --accent-border: #B3CFE5;
+
+  --border-hairline: #E2E6ED;
+  --border-strong: #CBD2DC;
+
+  --bg-card: #FFFFFF;
+  --bg-ed-canvas: #F9FAFC;
+  --bg-ed-code: #F1F4F8;
+  --ed-dot: rgba(17, 19, 24, 0.05);
+  --bg-topbar: rgba(255, 255, 255, 0.93);
+  --bg-pill: #EEF1F6;
+}
+
+[data-theme="forest"] {
+  --bg-desk: #D9E2DA;
+  --bg-desk-subtle: #CDD8CE;
+  --bg-paper: #F4F8F4;
+  --bg-paper-right: #F0F5F0;
+  --bg-surface: #E7EFE8;
+  --bg-surface-strong: #DCE7DD;
+  --bg-code: #16201B;
+  --bg-code-header: #1F2D26;
+
+  --ink-primary: #16231C;
+  --ink-body: #25362D;
+  --ink-secondary: #51665A;
+  --ink-muted: #788E82;
+
+  --accent: #357A5B;
+  --accent-deep: #286147;
+  --accent-soft: #E0EFE7;
+  --accent-border: #AED3C0;
+
+  --border-hairline: #D4E1D6;
+  --border-strong: #BACBBD;
+
+  --bg-card: #FAFCFA;
+  --bg-ed-canvas: #EFF5F0;
+  --bg-ed-code: #E5EEE7;
+  --ed-dot: rgba(22, 35, 28, 0.055);
+  --bg-topbar: rgba(244, 248, 244, 0.93);
+  --bg-pill: #E4EDE6;
+}
+
+/* --------------------------------------------------------------------------
+   Font Presets (data-font on <html>)
+   -------------------------------------------------------------------------- */
+[data-font="editorial"] {
+  --font-serif: 'Newsreader', 'Shippori Mincho', 'Hiragino Mincho ProN', 'Yu Mincho', Georgia, serif;
+  --font-sans: 'Inter', 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', system-ui, sans-serif;
+  --font-heading: var(--font-serif);
+  --font-body: var(--font-sans);
+}
+
+[data-font="modern"] {
+  --font-serif: 'Inter', 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', system-ui, sans-serif;
+  --font-sans: 'Inter', 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', system-ui, sans-serif;
+  --font-heading: var(--font-serif);
+  --font-body: var(--font-sans);
+}
+
+[data-font="bunko"] {
+  --font-serif: 'Shippori Mincho', 'Newsreader', 'Hiragino Mincho ProN', 'Yu Mincho', serif;
+  --font-sans: 'Shippori Mincho', 'Newsreader', 'Hiragino Mincho ProN', 'Yu Mincho', serif;
+  --font-heading: var(--font-serif);
+  --font-body: var(--font-sans);
+}
+
+[data-font="technical"] {
+  --font-serif: 'IBM Plex Sans JP', 'Inter', 'Noto Sans JP', sans-serif;
+  --font-sans: 'IBM Plex Sans JP', 'Inter', 'Noto Sans JP', sans-serif;
+  --font-heading: var(--font-serif);
+  --font-body: var(--font-sans);
+}
+
+[data-font="rounded"] {
+  --font-serif: 'M PLUS Rounded 1c', 'Inter', 'Hiragino Maru Gothic ProN', sans-serif;
+  --font-sans: 'M PLUS Rounded 1c', 'Inter', 'Hiragino Maru Gothic ProN', sans-serif;
+  --font-heading: var(--font-serif);
+  --font-body: var(--font-sans);
+}
+
+/* Font Size Scaling */
+html[data-font-size="sm"] { font-size: 14.5px; }
+html[data-font-size="md"] { font-size: 16px; }
+html[data-font-size="lg"] { font-size: 17.5px; }
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  color: var(--ink-body);
+  background-color: var(--bg-desk);
+  background-image:
+    radial-gradient(circle at 20% 0%, rgba(255, 255, 255, 0.35), transparent 55%),
+    radial-gradient(circle at 85% 100%, var(--accent-soft), transparent 45%);
+  min-height: 100vh;
+  line-height: 1.72;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+[data-theme="dark"] body {
+  background-image:
+    radial-gradient(circle at 20% 0%, rgba(255, 255, 255, 0.03), transparent 55%),
+    radial-gradient(circle at 85% 100%, rgba(227, 132, 100, 0.06), transparent 45%);
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-heading);
+  color: var(--ink-primary);
+  text-wrap: balance;
+  line-height: 1.28;
+  margin-top: 0;
+}
+
+p, li, blockquote {
+  text-wrap: pretty;
+}
+
+code, pre, kbd {
+  font-family: var(--font-mono);
+}
+
+a {
+  color: var(--accent-deep);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  color: var(--ink-primary);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

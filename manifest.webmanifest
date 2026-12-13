@@ -1,0 +1,40 @@
+{
+  "name": "CCAF & CCAP 完全攻略ライブラリ",
+  "short_name": "CCAF/CCAP",
+  "description": "Claude Certified Architect (Foundations & Professional) 講義・アーキテクチャ図解・マインドマップ・問題集",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#FAF9F5",
+  "theme_color": "#FAF9F5",
+  "lang": "ja",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "CCAF (Foundations)",
+      "short_name": "CCAF",
+      "url": "./ccaf/index.html",
+      "icons": [{ "src": "./icons/apple-touch-icon-ccaf.png", "sizes": "180x180", "type": "image/png" }]
+    },
+    {
+      "name": "CCAP (Professional)",
+      "short_name": "CCAP",
+      "url": "./ccap/index.html",
+      "icons": [{ "src": "./icons/apple-touch-icon-ccap.png", "sizes": "180x180", "type": "image/png" }]
+    }
+  ]
+}
