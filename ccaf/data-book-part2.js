@@ -44,19 +44,11 @@
       `,
       right: `
         <h2 class="section-heading"><span class="task-badge">Task 3.3</span> パス条件付きルール（<code>.claude/rules/</code> &amp; Glob）</h2>
-        <div class="ed-diagram" role="img" aria-label="paths の glob パターンに一致したファイルだけ対象ルールが読み込まれる">
-          <div class="ed-title"><span>パス条件付きルール適用（Glob Matching）</span><span class="ed-subtitle">.claude/rules/api-handlers.md</span></div>
-          <div class="ed-code"><span class="k">paths:</span> [<span class="v">"src/api/**/*.ts"</span>, <span class="v">"src/routes/**/*.ts"</span>]</div>
-          <div class="ed-grid-2" style="margin-top:8px;">
-            <div class="ed-card ed-card--good">
-              <span class="ed-badge ed-badge--good">✓ 一致 → ルール読込</span>
-              <div class="ed-layer-path">src/api/handler.ts</div>
-            </div>
-            <div class="ed-card">
-              <span class="ed-badge ed-badge--bad">✕ 不一致 → スキップ</span>
-              <div class="ed-layer-path">web/App.tsx</div>
-            </div>
-          </div>
+        <div class="diagram-card diagram-card--media">
+          <button type="button" class="diagram-img-wrap" aria-label="図3.3 を拡大表示">
+            <img class="diagram-img" src="assets/diagrams/d3-3-path-rules.webp" alt="パス条件付きルール適用（.claude/rules/ の paths glob パターン一致時のみルールを注入）" loading="lazy">
+            <span class="diagram-zoom-pill">🔍 拡大</span>
+          </button>
           <div class="diagram-caption">図3.3: paths の glob に一致したファイル編集時のみ、そのルールをコンテキストへ注入する。</div>
         </div>
         <p>フロントエンド・バックエンド・SQL マイグレーションなど領域ごとに異なる規約がある場合、<code>.claude/rules/</code> 配下に YAML frontmatter で <code>paths</code>（glob パターン）を指定した Markdown を置きます。</p>
@@ -285,39 +277,22 @@ paths:
         </ul>
 
         <h2 class="section-heading"><span class="task-badge">Task 4.2</span> エッジケースに効く Few-Shot 設計</h2>
-        <div class="ed-diagram" role="img" aria-label="Few-Shot は易しい典型例ではなく境界・欠損・曖昧ケースに絞って与える">
-          <div class="ed-title"><span>Few-Shot 例の選定基準（2〜5件の厳選）</span><span class="ed-subtitle">High-Leverage Examples</span></div>
-          <div class="ed-grid-2">
-            <div class="ed-card">
-              <span class="ed-badge ed-badge--bad">効果薄：易しい典型例</span>
-              <div class="ed-note">モデルが最初から正解できる単純例を並べてもトークン浪費になるだけ。</div>
-            </div>
-            <div class="ed-card ed-card--warn">
-              <span class="ed-badge ed-badge--warn">★ ここに集中：難所ケース</span>
-              <div class="ed-note"><strong>境界値・項目欠損（null）・曖昧表現</strong>の入出力ペアを 2〜5 件示す。</div>
-            </div>
-          </div>
+        <div class="diagram-card diagram-card--media">
+          <button type="button" class="diagram-img-wrap" aria-label="図4.2 を拡大表示">
+            <img class="diagram-img" src="assets/diagrams/d4-2-few-shot-edge.webp" alt="Few-Shot 例の選定戦略（易しい典型例の浪費 vs. 欠損・曖昧・境界の2〜5件に集中）" loading="lazy">
+            <span class="diagram-zoom-pill">🔍 拡大</span>
+          </button>
           <div class="diagram-caption">図4.2: Few-Shot は易しい例ではなく、判断が割れやすい境界・欠損・曖昧な例に集中させる。</div>
         </div>
         <p>長い自然言語ルールを書き足すよりも、<strong>境界ケース・欠損データ・曖昧表現</strong>を含む 2〜5 件の入出力ペア（Few-Shot）を示す方が、一貫性とフォーマット遵守率が劇的に向上します。</p>
       `,
       right: `
         <h2 class="section-heading"><span class="task-badge">Task 4.3</span> Tool Use + Strict JSON Schema &amp; Nullable 設計</h2>
-        <div class="ed-diagram" role="img" aria-label="strict JSON schema では欠損しうる項目を nullable にして捏造を防ぐ">
-          <div class="ed-title"><span>Strict JSON Schema — Nullable による捏造防止</span><span class="ed-subtitle">Shape ≠ Truth</span></div>
-          <div class="ed-grid-2">
-            <div class="ed-card">
-              <span class="ed-badge ed-badge--dark">常に存在する根拠</span>
-              <div class="ed-code"><span class="k">source_quote</span>: <span class="v">"string"</span></div>
-              <div class="ed-note">原文からの直接引用は <code>required</code> かつ non-null で根拠を固定。</div>
-            </div>
-            <div class="ed-card ed-card--warn">
-              <span class="ed-badge ed-badge--warn">欠損しうる抽出項目</span>
-              <div class="ed-code"><span class="k">invoice_date</span>: [<span class="v">"string"</span>, <span class="v">"null"</span>]
-<span class="k">total_amount</span>: [<span class="v">"number"</span>, <span class="v">"null"</span>]</div>
-              <div class="ed-note">原文に無ければ <code>null</code> を許容し、架空値の捏造を防ぐ。</div>
-            </div>
-          </div>
+        <div class="diagram-card diagram-card--media">
+          <button type="button" class="diagram-img-wrap" aria-label="図4.3 を拡大表示">
+            <img class="diagram-img" src="assets/diagrams/d4-3-nullable-schema.webp" alt="Strict JSON Schema と Nullable 設計（Shape ≠ Truth — 欠損しうる項目を nullable にして捏造を防ぐ）" loading="lazy">
+            <span class="diagram-zoom-pill">🔍 拡大</span>
+          </button>
           <div class="diagram-caption">図4.3: 欠損しうる項目を nullable に設計し、モデルがスキーマ充足のために値を捏造するのを防ぐ。</div>
         </div>
         <p>構造化データ抽出では、<code>tool_choice</code> で特定ツールの JSON Schema 出力を強制します。ここで試験最頻出の落とし穴が<strong>「Nullable フィールドの設計」</strong>です。</p>

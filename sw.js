@@ -3,7 +3,7 @@
    Works on GitHub Pages subpath (relative URLs only)
    ========================================================================== */
 
-const CACHE_NAME = 'ccaf-ccap-pwa-v5';
+const CACHE_NAME = 'ccaf-ccap-pwa-v6';
 
 const CORE_ASSETS = [
   './',
@@ -22,11 +22,13 @@ const CORE_ASSETS = [
   './shared/pwa-register.js',
   './ccaf/index.html',
   './ccaf/data-mindmap.js',
+  './ccaf/data-diagrams-editorial.js',
   './ccaf/data-book-part1.js',
   './ccaf/data-book-part2.js',
   './ccaf/data-book-part3.js',
   './ccap/index.html',
   './ccap/data-mindmap.js',
+  './ccap/data-diagrams-editorial.js',
   './ccap/data-book-part1.js',
   './ccap/data-book-part2.js',
   './ccap/data-book-part3.js'

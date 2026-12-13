@@ -47,6 +47,7 @@
     theme: 'anthropic',
     font: 'editorial',
     fontSize: 'md',
+    diagramStyle: 'image', // 'image' | 'editorial'
 
     // Flashcards transient state
     fcDeck: [],
@@ -145,6 +146,7 @@
         if (THEME_PRESETS.some((t) => t.id === prefs.theme)) this.theme = prefs.theme;
         if (FONT_PRESETS.some((f) => f.id === prefs.font)) this.font = prefs.font;
         if (['sm', 'md', 'lg'].includes(prefs.fontSize)) this.fontSize = prefs.fontSize;
+        if (['image', 'editorial'].includes(prefs.diagramStyle)) this.diagramStyle = prefs.diagramStyle;
       } catch (_) {}
     },
 
@@ -153,7 +155,8 @@
         localStorage.setItem(APPEARANCE_KEY, JSON.stringify({
           theme: this.theme,
           font: this.font,
-          fontSize: this.fontSize
+          fontSize: this.fontSize,
+          diagramStyle: this.diagramStyle
         }));
       } catch (_) {}
     },
@@ -163,6 +166,7 @@
       root.setAttribute('data-theme', this.theme);
       root.setAttribute('data-font', this.font);
       root.setAttribute('data-font-size', this.fontSize);
+      root.setAttribute('data-diagram-style', this.diagramStyle);
     },
 
     initAppearance() {
@@ -234,6 +238,13 @@
         <button type="button" class="ap-size-btn${this.fontSize === s.id ? ' is-active' : ''}" data-set-size="${s.id}">${s.label}</button>
       `).join('');
 
+      const diagramModes = [
+        { id: 'image', label: '画像図解（標準）' },
+        { id: 'editorial', label: 'エディトリアル図' }
+      ].map((m) => `
+        <button type="button" class="ap-size-btn${this.diagramStyle === m.id ? ' is-active' : ''}" data-set-diagram="${m.id}">${m.label}</button>
+      `).join('');
+
       pop.innerHTML = `
         <div>
           <div class="ap-section-label"><span>テーマプリセット</span><span>フォント連動</span></div>
@@ -246,6 +257,10 @@
         <div>
           <div class="ap-section-label"><span>文字サイズ</span></div>
           <div class="ap-size-row">${sizes}</div>
+        </div>
+        <div>
+          <div class="ap-section-label"><span>図解スタイル</span><span>テーマ連動可</span></div>
+          <div class="ap-size-row">${diagramModes}</div>
         </div>
       `;
 
@@ -273,6 +288,15 @@
       pop.querySelectorAll('[data-set-size]').forEach((el) => {
         el.addEventListener('click', () => {
           this.fontSize = el.dataset.setSize;
+          this.applyAppearance();
+          this.saveAppearance();
+          this.renderAppearancePopover();
+        });
+      });
+
+      pop.querySelectorAll('[data-set-diagram]').forEach((el) => {
+        el.addEventListener('click', () => {
+          this.diagramStyle = el.dataset.setDiagram;
           this.applyAppearance();
           this.saveAppearance();
           this.renderAppearancePopover();
@@ -956,6 +980,34 @@
       });
     },
 
+    mountEditorialDiagrams(host) {
+      const lib = window.EDITORIAL_DIAGRAMS;
+      if (!lib || !host) return;
+      host.querySelectorAll('.diagram-card--media').forEach((card) => {
+        if (card.nextElementSibling?.classList.contains('diagram-editorial-alt')) return;
+        const img = card.querySelector('.diagram-img');
+        if (!img) return;
+        let key = img.dataset.diagramKey || '';
+        if (!key) {
+          const src = img.getAttribute('src') || '';
+          const m = src.match(/assets\/diagrams\/([^/]+)\.(?:webp|png|jpe?g)$/i);
+          if (m) key = m[1];
+        }
+        const edHtml = key ? lib[key] : null;
+        if (!edHtml) return;
+
+        const wrap = document.createElement('div');
+        wrap.className = 'diagram-editorial-alt';
+        wrap.innerHTML = edHtml;
+        const caption = card.querySelector('.diagram-caption');
+        const edBox = wrap.querySelector('.ed-diagram');
+        if (caption && edBox && !edBox.querySelector('.diagram-caption')) {
+          edBox.appendChild(caption.cloneNode(true));
+        }
+        card.insertAdjacentElement('afterend', wrap);
+      });
+    },
+
     renderStickyEdgeTab() {
       const host = document.getElementById('spread-host');
       if (!host) return;
@@ -1024,6 +1076,7 @@
       }
 
       this.renderStickyEdgeTab();
+      this.mountEditorialDiagrams(host);
       this.applySavedHighlights();
 
       // Bind Red Sheet individual reveal click

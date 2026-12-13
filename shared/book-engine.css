@@ -2450,6 +2450,15 @@ body.mode-redsheet .page-body .rs-revealed {
   .compare-grid { grid-template-columns: 1fr; }
 }
 
+/* Dual Diagram Style Switcher (Image vs. Editorial) */
+html[data-diagram-style="editorial"] .diagram-card--media {
+  display: none !important;
+}
+
+html:not([data-diagram-style="editorial"]) .diagram-editorial-alt {
+  display: none !important;
+}
+
 /* Mobile Bottom Thumb Navigation (hidden on desktop) */
 .mobile-bottom-nav {
   display: none;

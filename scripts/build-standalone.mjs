@@ -56,8 +56,8 @@ const mimeMap = {
 };
 let inlinedImages = 0;
 html = html.replace(
-  /(["'])(assets\/diagrams\/[^"']+\.(?:webp|png|jpe?g))\1/gi,
-  (match, quote, relPath) => {
+  /src=(["'])(assets\/diagrams\/([^"']+)\.(?:webp|png|jpe?g))\1/gi,
+  (match, quote, relPath, baseName) => {
     const imgPath = path.resolve(bookDir, relPath);
     if (!fs.existsSync(imgPath)) {
       console.warn(`Warning: diagram image not found: ${imgPath}`);
@@ -67,7 +67,7 @@ html = html.replace(
     const mime = mimeMap[ext] || 'application/octet-stream';
     const b64 = fs.readFileSync(imgPath).toString('base64');
     inlinedImages++;
-    return `${quote}data:${mime};base64,${b64}${quote}`;
+    return `data-diagram-key=${quote}${baseName}${quote} src=${quote}data:${mime};base64,${b64}${quote}`;
   }
 );
 
