@@ -2102,7 +2102,7 @@ body.mode-redsheet .page-body .rs-revealed {
 
 .study-pill-btn {
   appearance: none;
-  background: rgba(250, 249, 245, 0.88);
+  background: var(--bg-card);
   border: 1px solid var(--border-strong);
   color: var(--ink-secondary);
   font-family: var(--font-sans);
@@ -2122,6 +2122,96 @@ body.mode-redsheet .page-body .rs-revealed {
 .study-pill-btn.is-sticky-review { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-deep); }
 .study-pill-btn.is-sticky-important { background: var(--d4-soft); border-color: var(--d4-color); color: var(--d4-color); }
 .study-pill-btn.is-sticky-mastered { background: var(--ok-soft); border-color: var(--ok-color); color: var(--ok-color); }
+
+.study-pill-btn--icon {
+  padding: 3px 7px;
+  font-size: 0.75rem;
+}
+
+.read-date-picker-inline {
+  display: none;
+  align-items: center;
+  gap: 4px;
+}
+
+.read-date-picker-inline.is-open {
+  display: inline-flex;
+}
+
+.read-date-input {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  padding: 2px 6px;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-paper);
+  color: var(--ink-primary);
+}
+
+.read-date-chips {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.read-count-tag {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--ok-color);
+  background: var(--ok-soft);
+  padding: 2px 6px;
+  border-radius: 999px;
+}
+
+.read-date-more {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--ink-muted);
+  padding: 0 3px;
+}
+
+.read-date-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  background: var(--bg-card);
+  border: 1px solid var(--border-hairline);
+  border-radius: 999px;
+  padding: 1px 4px 1px 7px;
+}
+
+.read-date-del {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 0.78rem;
+  line-height: 1;
+  padding: 0 3px;
+  cursor: pointer;
+  border-radius: 50%;
+}
+
+.read-date-del:hover {
+  color: var(--err-color);
+}
+
+.toc-read-date {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 600;
+  color: var(--ok-color);
+  background: var(--ok-soft);
+  padding: 1px 5px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
 
 /* Sticky Note Editor Card */
 .sticky-editor-card {

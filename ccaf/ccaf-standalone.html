@@ -2493,7 +2493,7 @@ body.mode-redsheet .page-body .rs-revealed {
 
 .study-pill-btn {
   appearance: none;
-  background: rgba(250, 249, 245, 0.88);
+  background: var(--bg-card);
   border: 1px solid var(--border-strong);
   color: var(--ink-secondary);
   font-family: var(--font-sans);
@@ -2513,6 +2513,96 @@ body.mode-redsheet .page-body .rs-revealed {
 .study-pill-btn.is-sticky-review { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-deep); }
 .study-pill-btn.is-sticky-important { background: var(--d4-soft); border-color: var(--d4-color); color: var(--d4-color); }
 .study-pill-btn.is-sticky-mastered { background: var(--ok-soft); border-color: var(--ok-color); color: var(--ok-color); }
+
+.study-pill-btn--icon {
+  padding: 3px 7px;
+  font-size: 0.75rem;
+}
+
+.read-date-picker-inline {
+  display: none;
+  align-items: center;
+  gap: 4px;
+}
+
+.read-date-picker-inline.is-open {
+  display: inline-flex;
+}
+
+.read-date-input {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  padding: 2px 6px;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-paper);
+  color: var(--ink-primary);
+}
+
+.read-date-chips {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.read-count-tag {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--ok-color);
+  background: var(--ok-soft);
+  padding: 2px 6px;
+  border-radius: 999px;
+}
+
+.read-date-more {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--ink-muted);
+  padding: 0 3px;
+}
+
+.read-date-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  background: var(--bg-card);
+  border: 1px solid var(--border-hairline);
+  border-radius: 999px;
+  padding: 1px 4px 1px 7px;
+}
+
+.read-date-del {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 0.78rem;
+  line-height: 1;
+  padding: 0 3px;
+  cursor: pointer;
+  border-radius: 50%;
+}
+
+.read-date-del:hover {
+  color: var(--err-color);
+}
+
+.toc-read-date {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 600;
+  color: var(--ok-color);
+  background: var(--ok-soft);
+  padding: 1px 5px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
 
 /* Sticky Note Editor Card */
 .sticky-editor-card {
@@ -4024,6 +4114,47 @@ body.mode-redsheet .page-body .rs-revealed {
       return `${y}-${m}-${day}`;
     },
 
+    normalizeDateStr(val) {
+      if (!val || typeof val !== 'string') return null;
+      const m = val.match(/^(\d{4}-\d{2}-\d{2})/);
+      if (m) return m[1];
+      const d = new Date(val);
+      if (Number.isNaN(d.getTime())) return null;
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    },
+
+    getReadDates(spreadId) {
+      const raw = this.readSpreads[spreadId];
+      if (!raw) return [];
+      const arr = Array.isArray(raw) ? raw : typeof raw === 'string' ? [raw] : raw === true ? [this.todayKey()] : [];
+      const unique = Array.from(new Set(arr.map((v) => this.normalizeDateStr(v)).filter(Boolean)));
+      unique.sort();
+      return unique;
+    },
+
+    addReadDate(spreadId, dateStr) {
+      const norm = this.normalizeDateStr(dateStr || this.todayKey());
+      if (!norm) return;
+      const dates = this.getReadDates(spreadId);
+      if (!dates.includes(norm)) {
+        dates.push(norm);
+        dates.sort();
+      }
+      this.readSpreads[spreadId] = dates;
+    },
+
+    removeReadDate(spreadId, dateStr) {
+      const dates = this.getReadDates(spreadId).filter((d) => d !== dateStr);
+      if (dates.length === 0) delete this.readSpreads[spreadId];
+      else this.readSpreads[spreadId] = dates;
+    },
+
+    formatShortDate(dateStr) {
+      const m = String(dateStr || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m) return dateStr;
+      return `${parseInt(m[2], 10)}/${parseInt(m[3], 10)}`;
+    },
+
     loadAppearance() {
       try {
         const raw = localStorage.getItem(APPEARANCE_KEY);
@@ -4556,7 +4687,9 @@ body.mode-redsheet .page-body .rs-revealed {
           ? `p.${spread.pages[0]}`
           : `${idx + 1}`;
         const dotColor = spread.domainColor || 'var(--accent)';
-        const isRead = Boolean(this.readSpreads[spread.id]);
+        const readDates = this.getReadDates(spread.id);
+        const readCount = readDates.length;
+        const lastRead = readCount > 0 ? this.formatShortDate(readDates[readCount - 1]) : '';
         const sticky = this.stickyNotes[spread.id];
         const stickyColor = sticky && STICKY_META[sticky.color] ? STICKY_META[sticky.color].color : '';
 
@@ -4567,7 +4700,7 @@ body.mode-redsheet .page-body .rs-revealed {
             <span>${this.escapeHtml(spread.title)}</span>
             <span class="toc-item-badge">
               ${stickyColor ? `<span class="toc-sticky-dot" style="background:${stickyColor}" title="付箋あり"></span>` : ''}
-              ${isRead ? `<span class="toc-read-mark" title="読了済">✓</span>` : ''}
+              ${readCount > 0 ? `<span class="toc-read-date" title="読了履歴: ${readDates.join(', ')}">${readCount > 1 ? `${readCount}回 ` : ''}${lastRead}</span>` : ''}
             </span>
           </button>`;
       });
@@ -4664,16 +4797,39 @@ body.mode-redsheet .page-body .rs-revealed {
       const spread = this.data.spreads[this.currentIndex];
       if (!bar || !editor || !spread) return;
 
-      const isRead = Boolean(this.readSpreads[spread.id]);
+      const today = this.todayKey();
+      const readDates = this.getReadDates(spread.id);
+      const readToday = readDates.includes(today);
       const sticky = this.stickyNotes[spread.id];
       const meta = sticky ? STICKY_META[sticky.color] : null;
       const hlCount = (this.highlights[spread.id] || []).length;
 
+      const visibleDates = readDates.length > 4 ? readDates.slice(-4) : readDates;
+      const hiddenCount = readDates.length - visibleDates.length;
+
       bar.innerHTML = `
         <div class="study-bar-group">
-          <button type="button" class="study-pill-btn ${isRead ? 'is-read' : ''}" id="btn-toggle-read">
-            ${isRead ? '✓ 読了済' : '○ 読了マーク'}
+          <button type="button" class="study-pill-btn ${readToday ? 'is-read' : ''}" id="btn-toggle-read" title="${readToday ? 'タップで今日分を取り消し' : 'タップで今日の日付を記録'}">
+            ${readToday ? `✓ 今日読んだ (${this.formatShortDate(today)})` : `＋ 今日読んだ (${this.formatShortDate(today)})`}
           </button>
+          <button type="button" class="study-pill-btn study-pill-btn--icon" id="btn-add-custom-date" title="別の日付を追加・履歴を編集">📅</button>
+          <span class="read-date-picker-inline" id="read-date-picker-inline">
+            <input type="date" class="read-date-input" id="input-read-date" value="${today}" max="${today}">
+            <button type="button" class="study-pill-btn is-read" id="btn-commit-read-date">追加</button>
+          </span>
+          ${readDates.length > 0 ? `
+            <div class="read-date-chips" aria-label="読了日付履歴">
+              <span class="read-count-tag">${readDates.length}回</span>
+              ${hiddenCount > 0 ? `<span class="read-date-more" title="${readDates.join(', ')}">+${hiddenCount}</span>` : ''}
+              ${visibleDates
+                .map(
+                  (d) =>
+                    `<span class="read-date-chip" title="${d}">${this.formatShortDate(d)}<button type="button" class="read-date-del" data-del-date="${d}" aria-label="${d} の記録を削除">×</button></span>`
+                )
+                .join('')}
+            </div>` : ''}
+        </div>
+        <div class="study-bar-group">
           <button type="button" class="study-pill-btn ${meta ? meta.pillCls : ''}" id="btn-toggle-sticky">
             ${meta ? `付箋: ${meta.label}${sticky.note ? '（メモあり）' : ''}` : '＋ 付箋・メモ'}
           </button>
@@ -4702,11 +4858,35 @@ body.mode-redsheet .page-body .rs-revealed {
       editor.classList.remove('is-open');
 
       bar.querySelector('#btn-toggle-read')?.addEventListener('click', () => {
-        if (this.readSpreads[spread.id]) delete this.readSpreads[spread.id];
-        else this.readSpreads[spread.id] = new Date().toISOString();
+        if (readToday) this.removeReadDate(spread.id, today);
+        else this.addReadDate(spread.id, today);
         this.saveState();
         this.renderStudyBar();
         this.renderToc();
+      });
+
+      const pickerWrap = bar.querySelector('#read-date-picker-inline');
+      bar.querySelector('#btn-add-custom-date')?.addEventListener('click', () => {
+        pickerWrap?.classList.toggle('is-open');
+      });
+
+      bar.querySelector('#btn-commit-read-date')?.addEventListener('click', () => {
+        const val = bar.querySelector('#input-read-date')?.value;
+        if (!val) return;
+        this.addReadDate(spread.id, val);
+        this.saveState();
+        this.renderStudyBar();
+        this.renderToc();
+      });
+
+      bar.querySelectorAll('[data-del-date]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          this.removeReadDate(spread.id, btn.dataset.delDate);
+          this.saveState();
+          this.renderStudyBar();
+          this.renderToc();
+        });
       });
 
       bar.querySelector('#btn-toggle-sticky')?.addEventListener('click', () => {
@@ -5429,7 +5609,12 @@ body.mode-redsheet .page-body .rs-revealed {
       if (!body) return;
 
       const totalSpreads = this.data.spreads.length;
-      const readCount = Object.keys(this.readSpreads).length;
+      const readEntries = this.data.spreads
+        .map((sp) => ({ spread: sp, dates: this.getReadDates(sp.id) }))
+        .filter((e) => e.dates.length > 0)
+        .sort((a, b) => b.dates[b.dates.length - 1].localeCompare(a.dates[a.dates.length - 1]));
+      const readCount = readEntries.length;
+      const totalReadStamps = readEntries.reduce((acc, e) => acc + e.dates.length, 0);
       const totalHighlights = Object.values(this.highlights).reduce((a, b) => a + b.length, 0);
 
       let answeredQ = 0;
@@ -5481,7 +5666,7 @@ body.mode-redsheet .page-body .rs-revealed {
         <div class="study-kpi-grid">
           <div class="study-kpi">
             <div class="study-kpi-val">${readCount}/${totalSpreads}</div>
-            <div class="study-kpi-label">読了見開き</div>
+            <div class="study-kpi-label">読了見開き（延べ ${totalReadStamps}回）</div>
           </div>
           <div class="study-kpi">
             <div class="study-kpi-val">${answeredQ > 0 ? accuracyPct + '%' : '—'}</div>
@@ -5565,6 +5750,24 @@ body.mode-redsheet .page-body .rs-revealed {
             )
             .join('')}`
             : ''
+        }
+
+        <div class="study-section-title"><span>ページ別 読了履歴 (${readEntries.length}見開き / 延べ${totalReadStamps}回)</span></div>
+        ${
+          readEntries.length === 0
+            ? `<p style="font-size:0.76rem;color:var(--ink-muted);margin:4px 0 12px">各ページ上部の「＋ 今日読んだ」を押すと、周回ごとの読了日が記録されます。</p>`
+            : readEntries
+                .map(
+                  (e) => `
+                <button type="button" class="sticky-list-item sticky-list-item--mastered" data-drawer-jump="${e.spread.id}">
+                  <div class="sticky-item-head">
+                    <span>${this.escapeHtml(e.spread.title)}</span>
+                    <span style="color:var(--ok-color);font-family:var(--font-mono)">${e.dates.length}回</span>
+                  </div>
+                  <div class="sticky-item-note" style="font-family:var(--font-mono);font-size:0.72rem">${e.dates.map((d) => this.formatShortDate(d)).join(' → ')}</div>
+                </button>`
+                )
+                .join('')
         }
 
         <div class="study-section-title"><span>日別学習ログ</span></div>

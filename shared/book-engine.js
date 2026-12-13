@@ -96,6 +96,47 @@
       return `${y}-${m}-${day}`;
     },
 
+    normalizeDateStr(val) {
+      if (!val || typeof val !== 'string') return null;
+      const m = val.match(/^(\d{4}-\d{2}-\d{2})/);
+      if (m) return m[1];
+      const d = new Date(val);
+      if (Number.isNaN(d.getTime())) return null;
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    },
+
+    getReadDates(spreadId) {
+      const raw = this.readSpreads[spreadId];
+      if (!raw) return [];
+      const arr = Array.isArray(raw) ? raw : typeof raw === 'string' ? [raw] : raw === true ? [this.todayKey()] : [];
+      const unique = Array.from(new Set(arr.map((v) => this.normalizeDateStr(v)).filter(Boolean)));
+      unique.sort();
+      return unique;
+    },
+
+    addReadDate(spreadId, dateStr) {
+      const norm = this.normalizeDateStr(dateStr || this.todayKey());
+      if (!norm) return;
+      const dates = this.getReadDates(spreadId);
+      if (!dates.includes(norm)) {
+        dates.push(norm);
+        dates.sort();
+      }
+      this.readSpreads[spreadId] = dates;
+    },
+
+    removeReadDate(spreadId, dateStr) {
+      const dates = this.getReadDates(spreadId).filter((d) => d !== dateStr);
+      if (dates.length === 0) delete this.readSpreads[spreadId];
+      else this.readSpreads[spreadId] = dates;
+    },
+
+    formatShortDate(dateStr) {
+      const m = String(dateStr || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m) return dateStr;
+      return `${parseInt(m[2], 10)}/${parseInt(m[3], 10)}`;
+    },
+
     loadAppearance() {
       try {
         const raw = localStorage.getItem(APPEARANCE_KEY);
@@ -628,7 +669,9 @@
           ? `p.${spread.pages[0]}`
           : `${idx + 1}`;
         const dotColor = spread.domainColor || 'var(--accent)';
-        const isRead = Boolean(this.readSpreads[spread.id]);
+        const readDates = this.getReadDates(spread.id);
+        const readCount = readDates.length;
+        const lastRead = readCount > 0 ? this.formatShortDate(readDates[readCount - 1]) : '';
         const sticky = this.stickyNotes[spread.id];
         const stickyColor = sticky && STICKY_META[sticky.color] ? STICKY_META[sticky.color].color : '';
 
@@ -639,7 +682,7 @@
             <span>${this.escapeHtml(spread.title)}</span>
             <span class="toc-item-badge">
               ${stickyColor ? `<span class="toc-sticky-dot" style="background:${stickyColor}" title="付箋あり"></span>` : ''}
-              ${isRead ? `<span class="toc-read-mark" title="読了済">✓</span>` : ''}
+              ${readCount > 0 ? `<span class="toc-read-date" title="読了履歴: ${readDates.join(', ')}">${readCount > 1 ? `${readCount}回 ` : ''}${lastRead}</span>` : ''}
             </span>
           </button>`;
       });
@@ -736,16 +779,39 @@
       const spread = this.data.spreads[this.currentIndex];
       if (!bar || !editor || !spread) return;
 
-      const isRead = Boolean(this.readSpreads[spread.id]);
+      const today = this.todayKey();
+      const readDates = this.getReadDates(spread.id);
+      const readToday = readDates.includes(today);
       const sticky = this.stickyNotes[spread.id];
       const meta = sticky ? STICKY_META[sticky.color] : null;
       const hlCount = (this.highlights[spread.id] || []).length;
 
+      const visibleDates = readDates.length > 4 ? readDates.slice(-4) : readDates;
+      const hiddenCount = readDates.length - visibleDates.length;
+
       bar.innerHTML = `
         <div class="study-bar-group">
-          <button type="button" class="study-pill-btn ${isRead ? 'is-read' : ''}" id="btn-toggle-read">
-            ${isRead ? '✓ 読了済' : '○ 読了マーク'}
+          <button type="button" class="study-pill-btn ${readToday ? 'is-read' : ''}" id="btn-toggle-read" title="${readToday ? 'タップで今日分を取り消し' : 'タップで今日の日付を記録'}">
+            ${readToday ? `✓ 今日読んだ (${this.formatShortDate(today)})` : `＋ 今日読んだ (${this.formatShortDate(today)})`}
           </button>
+          <button type="button" class="study-pill-btn study-pill-btn--icon" id="btn-add-custom-date" title="別の日付を追加・履歴を編集">📅</button>
+          <span class="read-date-picker-inline" id="read-date-picker-inline">
+            <input type="date" class="read-date-input" id="input-read-date" value="${today}" max="${today}">
+            <button type="button" class="study-pill-btn is-read" id="btn-commit-read-date">追加</button>
+          </span>
+          ${readDates.length > 0 ? `
+            <div class="read-date-chips" aria-label="読了日付履歴">
+              <span class="read-count-tag">${readDates.length}回</span>
+              ${hiddenCount > 0 ? `<span class="read-date-more" title="${readDates.join(', ')}">+${hiddenCount}</span>` : ''}
+              ${visibleDates
+                .map(
+                  (d) =>
+                    `<span class="read-date-chip" title="${d}">${this.formatShortDate(d)}<button type="button" class="read-date-del" data-del-date="${d}" aria-label="${d} の記録を削除">×</button></span>`
+                )
+                .join('')}
+            </div>` : ''}
+        </div>
+        <div class="study-bar-group">
           <button type="button" class="study-pill-btn ${meta ? meta.pillCls : ''}" id="btn-toggle-sticky">
             ${meta ? `付箋: ${meta.label}${sticky.note ? '（メモあり）' : ''}` : '＋ 付箋・メモ'}
           </button>
@@ -774,11 +840,35 @@
       editor.classList.remove('is-open');
 
       bar.querySelector('#btn-toggle-read')?.addEventListener('click', () => {
-        if (this.readSpreads[spread.id]) delete this.readSpreads[spread.id];
-        else this.readSpreads[spread.id] = new Date().toISOString();
+        if (readToday) this.removeReadDate(spread.id, today);
+        else this.addReadDate(spread.id, today);
         this.saveState();
         this.renderStudyBar();
         this.renderToc();
+      });
+
+      const pickerWrap = bar.querySelector('#read-date-picker-inline');
+      bar.querySelector('#btn-add-custom-date')?.addEventListener('click', () => {
+        pickerWrap?.classList.toggle('is-open');
+      });
+
+      bar.querySelector('#btn-commit-read-date')?.addEventListener('click', () => {
+        const val = bar.querySelector('#input-read-date')?.value;
+        if (!val) return;
+        this.addReadDate(spread.id, val);
+        this.saveState();
+        this.renderStudyBar();
+        this.renderToc();
+      });
+
+      bar.querySelectorAll('[data-del-date]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          this.removeReadDate(spread.id, btn.dataset.delDate);
+          this.saveState();
+          this.renderStudyBar();
+          this.renderToc();
+        });
       });
 
       bar.querySelector('#btn-toggle-sticky')?.addEventListener('click', () => {
@@ -1501,7 +1591,12 @@
       if (!body) return;
 
       const totalSpreads = this.data.spreads.length;
-      const readCount = Object.keys(this.readSpreads).length;
+      const readEntries = this.data.spreads
+        .map((sp) => ({ spread: sp, dates: this.getReadDates(sp.id) }))
+        .filter((e) => e.dates.length > 0)
+        .sort((a, b) => b.dates[b.dates.length - 1].localeCompare(a.dates[a.dates.length - 1]));
+      const readCount = readEntries.length;
+      const totalReadStamps = readEntries.reduce((acc, e) => acc + e.dates.length, 0);
       const totalHighlights = Object.values(this.highlights).reduce((a, b) => a + b.length, 0);
 
       let answeredQ = 0;
@@ -1553,7 +1648,7 @@
         <div class="study-kpi-grid">
           <div class="study-kpi">
             <div class="study-kpi-val">${readCount}/${totalSpreads}</div>
-            <div class="study-kpi-label">読了見開き</div>
+            <div class="study-kpi-label">読了見開き（延べ ${totalReadStamps}回）</div>
           </div>
           <div class="study-kpi">
             <div class="study-kpi-val">${answeredQ > 0 ? accuracyPct + '%' : '—'}</div>
@@ -1637,6 +1732,24 @@
             )
             .join('')}`
             : ''
+        }
+
+        <div class="study-section-title"><span>ページ別 読了履歴 (${readEntries.length}見開き / 延べ${totalReadStamps}回)</span></div>
+        ${
+          readEntries.length === 0
+            ? `<p style="font-size:0.76rem;color:var(--ink-muted);margin:4px 0 12px">各ページ上部の「＋ 今日読んだ」を押すと、周回ごとの読了日が記録されます。</p>`
+            : readEntries
+                .map(
+                  (e) => `
+                <button type="button" class="sticky-list-item sticky-list-item--mastered" data-drawer-jump="${e.spread.id}">
+                  <div class="sticky-item-head">
+                    <span>${this.escapeHtml(e.spread.title)}</span>
+                    <span style="color:var(--ok-color);font-family:var(--font-mono)">${e.dates.length}回</span>
+                  </div>
+                  <div class="sticky-item-note" style="font-family:var(--font-mono);font-size:0.72rem">${e.dates.map((d) => this.formatShortDate(d)).join(' → ')}</div>
+                </button>`
+                )
+                .join('')
         }
 
         <div class="study-section-title"><span>日別学習ログ</span></div>
