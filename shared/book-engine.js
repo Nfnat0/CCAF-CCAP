@@ -773,6 +773,33 @@
       if (idx >= 0) this.goToSpread(idx);
     },
 
+    getLectureProgressText(spread) {
+      if (!spread || spread.type || spread.id === 'cover') return null;
+      const spreads = this.data?.spreads || [];
+      const lectures = spreads.filter((s) => !s.type && s.id !== 'cover');
+      const lecPos = lectures.findIndex((s) => s.id === spread.id);
+      if (lecPos < 0) return null;
+
+      let nextQuizIdx = -1;
+      for (let i = this.currentIndex + 1; i < spreads.length; i++) {
+        const s = spreads[i];
+        if (s.type === 'quiz' || s.type === 'mock' || s.isMockExam) {
+          nextQuizIdx = i;
+          break;
+        }
+      }
+
+      const lecLabel = `講義 ${lecPos + 1} / ${lectures.length}`;
+      if (nextQuizIdx < 0) return { lecLabel, nextLabel: '', nextTitle: '' };
+
+      const nextSpread = spreads[nextQuizIdx];
+      const diff = nextQuizIdx - this.currentIndex;
+      const isMock = nextSpread.type === 'mock' || Boolean(nextSpread.isMockExam);
+      const targetName = isMock ? '模擬試験' : '演習';
+      const nextLabel = diff === 1 ? `次は${targetName}` : `${targetName}まであと ${diff}`;
+      return { lecLabel, nextLabel, nextTitle: nextSpread.title || '' };
+    },
+
     renderStudyBar() {
       const bar = document.getElementById('page-study-bar');
       const editor = document.getElementById('sticky-editor-card');
@@ -793,6 +820,7 @@
       const answeredInSpread = hasQuizzes
         ? spread.quizzes.filter((q) => typeof this.answers[q.id] === 'number' || typeof this.mockDraftAnswers[q.id] === 'number').length
         : 0;
+      const lecProg = this.getLectureProgressText(spread);
 
       bar.innerHTML = `
         <div class="study-bar-group">
@@ -817,6 +845,7 @@
             </div>` : ''}
         </div>
         <div class="study-bar-group">
+          ${lecProg ? `<span class="lecture-pace-meta" title="${this.escapeHtml(lecProg.nextTitle)}"><span>${lecProg.lecLabel}</span>${lecProg.nextLabel ? `<span class="lecture-pace-sep">·</span><span>${lecProg.nextLabel}</span>` : ''}</span>` : ''}
           ${hasQuizzes ? `<button type="button" class="study-pill-btn study-pill-btn--reset" id="btn-reset-spread-quiz" ${answeredInSpread === 0 ? 'disabled' : ''} title="この演習ページの選択肢をすべてリセット">↺ 選択肢リセット${answeredInSpread > 0 ? ` (${answeredInSpread}/${spread.quizzes.length})` : ''}</button>` : ''}
           <button type="button" class="study-pill-btn ${meta ? meta.pillCls : ''}" id="btn-toggle-sticky">
             ${meta ? `付箋: ${meta.label}${sticky.note ? '（メモあり）' : ''}` : '＋ 付箋・メモ'}
