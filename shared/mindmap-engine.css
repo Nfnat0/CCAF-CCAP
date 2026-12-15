@@ -530,34 +530,51 @@
   .mm-toolbar {
     position: relative;
     top: 0;
-    padding: 10px 12px;
-    gap: 8px;
+    padding: 8px 12px;
+    gap: 6px;
     background: var(--bg-paper);
   }
 
+  .mm-toolbar-row {
+    gap: 6px;
+  }
+
+  .mm-title-block {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
   .mm-title {
-    font-size: 1rem;
+    font-size: 0.96rem;
+  }
+
+  .mm-lod-pill {
+    white-space: nowrap;
+    font-size: 0.68rem;
   }
 
   .mm-zoom-controls {
     width: 100%;
-    justify-content: space-between;
+    justify-content: flex-start;
+    gap: 5px;
   }
 
   .mm-slider {
-    width: 84px;
+    width: 74px;
   }
 
   .mm-btn {
-    padding: 6px 8px;
-    font-size: 0.75rem;
-    min-height: 32px;
+    padding: 5px 8px;
+    font-size: 0.74rem;
+    min-height: 30px;
+    white-space: nowrap;
   }
 
   .mm-filter-bar {
     flex-direction: column;
     align-items: stretch;
     gap: 6px;
+    padding-top: 6px;
   }
 
   .mm-scenario-chips {
@@ -569,8 +586,19 @@
   }
   .mm-scenario-chips::-webkit-scrollbar { display: none; }
 
+  .mm-chip-label,
+  .mm-chip {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .mm-search {
+    width: 100%;
+    padding: 6px 10px;
+  }
+
   .mm-hint-bar {
-    padding: 8px 12px;
-    font-size: 0.72rem;
+    padding: 6px 12px;
+    font-size: 0.7rem;
   }
 }

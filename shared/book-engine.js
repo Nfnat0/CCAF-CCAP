@@ -2052,7 +2052,7 @@
           ['btn-toc', '目次 (T)', '目次'],
           ['btn-mindmap', '全体マップ (M)', 'マップ'],
           ['btn-redsheet', '赤シート (R)', '赤シート'],
-          ['btn-study', '学習記録', '記録'],
+          ['btn-study-log', '学習記録 (L)', '記録'],
           ['btn-appearance', 'Aa 表示', 'Aa']
         ];
         labelMap.forEach(([id, desk, mob]) => {

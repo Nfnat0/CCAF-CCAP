@@ -2536,7 +2536,7 @@ html:not([data-diagram-style="editorial"]) .diagram-pair:not([data-override="edi
   .topbar-center {
     flex: 1;
     min-width: 0;
-    justify-content: center;
+    justify-content: flex-start;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
@@ -2546,6 +2546,8 @@ html:not([data-diagram-style="editorial"]) .diagram-pair:not([data-override="edi
   .topbar-brand span:not(.brand-mark),
   .topbar-search-wrap,
   .topbar-progress,
+  .topbar-mode-btn,
+  #btn-layout-mode,
   #btn-fit,
   #btn-flashcards {
     display: none !important;
@@ -2558,23 +2560,25 @@ html:not([data-diagram-style="editorial"]) .diagram-pair:not([data-override="edi
   }
 
   .topbar-btn {
-    padding: 6px 10px;
+    padding: 6px 9px;
     font-size: 0.78rem;
     min-height: 36px;
     white-space: nowrap;
     border-radius: 9px;
   }
 
-  /* 2. Edge-to-Edge Full-Width Book Reading Surface */
+  /* 2. Edge-to-Edge Full-Width Book Reading Surface (override mode-fit specificity) */
   .edge-turn,
   .spread-nav,
   .sticky-edge-tabs {
     display: none !important;
   }
 
-  .book-stage {
-    padding: 0 0 calc(76px + env(safe-area-inset-bottom, 0px));
-    max-width: 100%;
+  .book-stage,
+  body.mode-fit:not(.is-mindmap-view) .book-stage {
+    padding: 0 0 calc(76px + env(safe-area-inset-bottom, 0px)) !important;
+    max-width: 100% !important;
+    height: auto !important;
   }
 
   .spread {
@@ -2589,8 +2593,10 @@ html:not([data-diagram-style="editorial"]) .diagram-pair:not([data-override="edi
     display: none !important;
   }
 
-  .page {
-    padding: 18px 16px 26px;
+  .page,
+  body.mode-fit:not(.is-mindmap-view) .page {
+    padding: 16px 16px 24px !important;
+    height: auto !important;
   }
 
   .page-left {
@@ -2697,9 +2703,11 @@ html:not([data-diagram-style="editorial"]) .diagram-pair:not([data-override="edi
 
   /* 5. Mobile-First Diagrams (Image + Editorial) */
   .diagram-card--media {
-    margin: 14px -4px 16px;
+    margin: 14px 0 16px;
     padding: 8px 8px 10px;
     border-radius: 10px;
+    display: flex;
+    flex-direction: column;
   }
 
   .diagram-img {
@@ -2713,18 +2721,19 @@ html:not([data-diagram-style="editorial"]) .diagram-pair:not([data-override="edi
     right: 6px;
   }
 
-  .diagram-mode-pill {
-    font-size: 0.68rem;
-    padding: 3px 8px;
-    top: 6px;
-    right: 6px;
+  .diagram-card--media .diagram-mode-pill {
+    position: static;
+    align-self: flex-end;
+    margin-top: 6px;
+    font-size: 0.7rem;
+    padding: 3px 9px;
     opacity: 0.92;
   }
 
   .diagram-caption {
     font-size: 0.8rem;
     line-height: 1.55;
-    margin-top: 8px;
+    margin-top: 6px;
   }
 
   /* Editorial Diagrams: Stack vertically on narrow screens so text never crushes */
@@ -2821,6 +2830,22 @@ html:not([data-diagram-style="editorial"]) .diagram-pair:not([data-override="edi
   .code-block {
     margin: 12px 0 16px;
     border-radius: 10px;
+  }
+
+  .code-header {
+    gap: 8px;
+  }
+
+  .code-header span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .code-copy-btn {
+    white-space: nowrap;
+    flex-shrink: 0;
   }
 
   .code-block pre {
