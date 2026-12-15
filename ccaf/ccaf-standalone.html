@@ -2908,11 +2908,13 @@ html:not([data-diagram-style="editorial"]) .diagram-pair:not([data-override="edi
   body {
     -webkit-tap-highlight-color: transparent;
     overscroll-behavior-y: none;
+    background: var(--bg-paper);
   }
 
+  /* 1. Clean, Zero-Overflow Top Bar */
   .book-topbar {
     height: auto;
-    min-height: var(--topbar-height);
+    min-height: 48px;
     padding: calc(6px + env(safe-area-inset-top, 0px)) 10px 6px;
     gap: 6px;
   }
@@ -2923,60 +2925,374 @@ html:not([data-diagram-style="editorial"]) .diagram-pair:not([data-override="edi
   }
 
   .topbar-center {
+    flex: 1;
+    min-width: 0;
+    justify-content: center;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
-    flex: 1;
-    min-width: 0;
-    justify-content: flex-start;
   }
   .topbar-center::-webkit-scrollbar { display: none; }
 
   .topbar-brand span:not(.brand-mark),
   .topbar-search-wrap,
   .topbar-progress,
-  #btn-fit {
+  #btn-fit,
+  #btn-flashcards {
     display: none !important;
   }
 
-  .topbar-btn {
-    padding: 6px 9px;
-    font-size: 0.76rem;
-    min-height: 34px;
-    white-space: nowrap;
+  .brand-mark {
+    width: 28px;
+    height: 28px;
+    font-size: 0.85rem;
   }
 
+  .topbar-btn {
+    padding: 6px 10px;
+    font-size: 0.78rem;
+    min-height: 36px;
+    white-space: nowrap;
+    border-radius: 9px;
+  }
+
+  /* 2. Edge-to-Edge Full-Width Book Reading Surface */
   .edge-turn,
-  .spread-nav {
+  .spread-nav,
+  .sticky-edge-tabs {
     display: none !important;
   }
 
   .book-stage {
-    padding: 8px 8px calc(74px + env(safe-area-inset-bottom, 0px));
+    padding: 0 0 calc(76px + env(safe-area-inset-bottom, 0px));
+    max-width: 100%;
+  }
+
+  .spread {
+    border-radius: 0;
+    border: none;
+    box-shadow: none;
+    background: var(--bg-paper);
+  }
+
+  .spread::before,
+  .spread::after {
+    display: none !important;
   }
 
   .page {
-    padding: 16px 14px 22px;
+    padding: 18px 16px 26px;
+  }
+
+  .page-left {
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  .page-folio {
+    margin-top: 14px;
+    font-size: 0.72rem;
+  }
+
+  /* 3. Compact, Unobtrusive Study Bar */
+  .page-study-bar {
+    margin-bottom: 0;
+    padding: 8px 14px;
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border-hairline);
+    gap: 6px;
+  }
+
+  .study-bar-group {
+    width: 100%;
+    justify-content: flex-start;
+    gap: 6px;
+  }
+
+  .study-bar-group:last-child {
+    justify-content: space-between;
+  }
+
+  .study-pill-btn {
+    font-size: 0.76rem;
+    padding: 5px 10px;
+    min-height: 32px;
+  }
+
+  .lecture-pace-meta {
+    font-size: 0.72rem;
+    padding: 2px 2px;
+  }
+
+  .sticky-editor-card {
+    border-radius: 0;
+    border-left: none;
+    border-right: none;
+    margin-bottom: 0;
+    padding: 12px 14px;
+  }
+
+  .sticky-editor-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  /* 4. Comfortable Mobile Reading Typography */
+  .page-body {
+    font-size: 0.98rem;
+    line-height: 1.78;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  html[data-font-size="sm"] .page-body { font-size: 0.9rem; line-height: 1.72; }
+  html[data-font-size="lg"] .page-body { font-size: 1.08rem; line-height: 1.84; }
+
+  .chapter-kicker {
+    font-size: 0.74rem;
+    margin-bottom: 8px;
   }
 
   .page-title {
-    font-size: 1.28rem;
+    font-size: 1.38rem;
+    line-height: 1.34;
+    margin-bottom: 10px;
   }
 
+  .page-lead {
+    font-size: 0.94rem;
+    line-height: 1.72;
+    margin-bottom: 16px;
+  }
+
+  .section-heading {
+    font-size: 1.06rem;
+    line-height: 1.4;
+    margin: 20px 0 10px;
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+
+  .page-body p {
+    margin: 0 0 12px;
+  }
+
+  .page-body ul, .page-body ol {
+    margin: 0 0 14px;
+    padding-left: 20px;
+  }
+
+  .page-body li {
+    margin-bottom: 7px;
+  }
+
+  /* 5. Mobile-First Diagrams (Image + Editorial) */
+  .diagram-card--media {
+    margin: 14px -4px 16px;
+    padding: 8px 8px 10px;
+    border-radius: 10px;
+  }
+
+  .diagram-img {
+    border-radius: 6px;
+  }
+
+  .diagram-zoom-pill {
+    font-size: 0.7rem;
+    padding: 3px 8px;
+    bottom: 6px;
+    right: 6px;
+  }
+
+  .diagram-mode-pill {
+    font-size: 0.68rem;
+    padding: 3px 8px;
+    top: 6px;
+    right: 6px;
+    opacity: 0.92;
+  }
+
+  .diagram-caption {
+    font-size: 0.8rem;
+    line-height: 1.55;
+    margin-top: 8px;
+  }
+
+  /* Editorial Diagrams: Stack vertically on narrow screens so text never crushes */
+  .ed-diagram {
+    padding: 12px 12px 10px;
+    margin: 14px 0 16px;
+  }
+
+  .ed-title {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    padding-right: 78px;
+    font-size: 0.86rem;
+  }
+
+  .ed-flow {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+
+  .ed-flow-node {
+    width: 100%;
+    flex: none !important;
+  }
+
+  .ed-flow-arrow {
+    transform: rotate(90deg);
+    align-self: center;
+    padding: 0;
+    line-height: 1;
+    font-size: 1rem;
+  }
+
+  .ed-divider-wall {
+    width: 100%;
+    padding: 4px 8px;
+    border-left: none;
+    border-right: none;
+    border-top: 1px dashed var(--border-strong);
+    border-bottom: 1px dashed var(--border-strong);
+  }
+
+  .ed-divider-wall span br {
+    display: none;
+  }
+
+  .ed-grid-2,
+  .ed-grid-3,
+  .ed-matrix {
+    grid-template-columns: 1fr !important;
+    gap: 8px;
+  }
+
+  .ed-layer {
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 8px 10px;
+  }
+
+  .ed-layer-name {
+    min-width: auto;
+    font-size: 0.84rem;
+  }
+
+  .ed-layer-path {
+    font-size: 0.8rem;
+    flex-basis: 100%;
+    order: 3;
+  }
+
+  .ed-note,
+  .ed-code {
+    font-size: 0.82rem;
+    line-height: 1.55;
+  }
+
+  /* 6. Tables, Code Blocks, Callouts, Cover */
   .ref-table {
     display: block;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
+    font-size: 0.84rem;
+    margin: 12px 0 16px;
+  }
+
+  .ref-table th,
+  .ref-table td {
+    padding: 9px 10px;
+    min-width: 110px;
+  }
+
+  .code-block {
+    margin: 12px 0 16px;
+    border-radius: 10px;
   }
 
   .code-block pre {
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
-    font-size: 0.74rem;
+    font-size: 0.78rem;
+    line-height: 1.6;
+    padding: 12px;
   }
 
+  .callout {
+    padding: 12px 14px;
+    font-size: 0.88rem;
+    line-height: 1.68;
+    margin: 14px 0;
+  }
+
+  .compare-box {
+    padding: 12px 14px;
+    font-size: 0.88rem;
+    line-height: 1.65;
+  }
+
+  .cover-title {
+    font-size: 1.68rem;
+    line-height: 1.24;
+  }
+
+  .cover-subtitle {
+    font-size: 0.94rem;
+  }
+
+  .exam-spec-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .spec-val {
+    font-size: 1.05rem;
+  }
+
+  /* 7. Quizzes & Flashcards (Thumb-Friendly Targets) */
+  .quiz-card {
+    padding: 14px 12px;
+    margin-bottom: 14px;
+  }
+
+  .quiz-header {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .quiz-stem {
+    font-size: 0.94rem;
+    line-height: 1.68;
+  }
+
+  .quiz-option {
+    padding: 12px 11px;
+    font-size: 0.9rem;
+    line-height: 1.55;
+    gap: 10px;
+  }
+
+  .quiz-explanation {
+    font-size: 0.88rem;
+    line-height: 1.68;
+    padding: 11px 12px;
+  }
+
+  .fc-card {
+    min-height: 280px;
+  }
+
+  .fc-face {
+    padding: 18px 16px;
+  }
+
+  /* 8. Popovers, Drawers & Lightbox */
   .appearance-popover {
-    top: calc(var(--topbar-height) + env(safe-area-inset-top, 0px) + 6px);
+    top: calc(52px + env(safe-area-inset-top, 0px));
     right: 10px;
     left: 10px;
     width: auto;
@@ -2986,11 +3302,22 @@ html:not([data-diagram-style="editorial"]) .diagram-pair:not([data-override="edi
 
   .toc-drawer,
   .study-drawer {
-    width: min(88vw, 360px);
+    width: min(90vw, 360px);
     padding-top: env(safe-area-inset-top, 0px);
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }
 
+  .toc-item {
+    padding: 10px 10px;
+    font-size: 0.84rem;
+  }
+
+  .diagram-lightbox-inner {
+    width: 96vw;
+    padding: 10px;
+  }
+
+  /* 9. Bottom Thumb Navigation */
   .mobile-bottom-nav {
     display: flex;
     align-items: center;
@@ -3014,10 +3341,10 @@ html:not([data-diagram-style="editorial"]) .diagram-pair:not([data-override="edi
     background: var(--bg-card);
     color: var(--ink-primary);
     border-radius: 10px;
-    padding: 9px 16px;
-    font-size: 0.84rem;
+    padding: 10px 18px;
+    font-size: 0.88rem;
     font-weight: 600;
-    min-width: 84px;
+    min-width: 92px;
     cursor: pointer;
   }
 
@@ -3039,13 +3366,13 @@ html:not([data-diagram-style="editorial"]) .diagram-pair:not([data-override="edi
     border-radius: 10px;
     cursor: pointer;
     font-family: var(--font-mono);
-    font-size: 0.8rem;
+    font-size: 0.84rem;
     font-weight: 600;
   }
 
   .mobile-nav-caret {
     font-family: var(--font-sans);
-    font-size: 0.68rem;
+    font-size: 0.7rem;
     color: var(--ink-muted);
     font-weight: 500;
   }
@@ -3588,6 +3915,55 @@ html:not([data-diagram-style="editorial"]) .diagram-pair:not([data-override="edi
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 8px;
+}
+
+@media (max-width: 760px) {
+  .mm-toolbar {
+    position: relative;
+    top: 0;
+    padding: 10px 12px;
+    gap: 8px;
+    background: var(--bg-paper);
+  }
+
+  .mm-title {
+    font-size: 1rem;
+  }
+
+  .mm-zoom-controls {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .mm-slider {
+    width: 84px;
+  }
+
+  .mm-btn {
+    padding: 6px 8px;
+    font-size: 0.75rem;
+    min-height: 32px;
+  }
+
+  .mm-filter-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+
+  .mm-scenario-chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .mm-scenario-chips::-webkit-scrollbar { display: none; }
+
+  .mm-hint-bar {
+    padding: 8px 12px;
+    font-size: 0.72rem;
+  }
 }
 
 </style>
@@ -6178,6 +6554,24 @@ html:not([data-diagram-style="editorial"]) .diagram-pair:not([data-override="edi
     },
 
     initMobileUX() {
+      // Shorten desktop keyboard-hint labels on narrow mobile viewports
+      const syncMobileLabels = () => {
+        const isMobile = window.matchMedia('(max-width: 760px)').matches;
+        const labelMap = [
+          ['btn-toc', '目次 (T)', '目次'],
+          ['btn-mindmap', '全体マップ (M)', 'マップ'],
+          ['btn-redsheet', '赤シート (R)', '赤シート'],
+          ['btn-study', '学習記録', '記録'],
+          ['btn-appearance', 'Aa 表示', 'Aa']
+        ];
+        labelMap.forEach(([id, desk, mob]) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = isMobile ? mob : desk;
+        });
+      };
+      syncMobileLabels();
+      window.addEventListener('resize', syncMobileLabels, { passive: true });
+
       // Bottom thumb-friendly navigation bar (shown on mobile viewports via CSS)
       if (!document.getElementById('mobile-bottom-nav')) {
         const nav = document.createElement('nav');

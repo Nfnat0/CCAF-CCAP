@@ -2045,6 +2045,24 @@
     },
 
     initMobileUX() {
+      // Shorten desktop keyboard-hint labels on narrow mobile viewports
+      const syncMobileLabels = () => {
+        const isMobile = window.matchMedia('(max-width: 760px)').matches;
+        const labelMap = [
+          ['btn-toc', '目次 (T)', '目次'],
+          ['btn-mindmap', '全体マップ (M)', 'マップ'],
+          ['btn-redsheet', '赤シート (R)', '赤シート'],
+          ['btn-study', '学習記録', '記録'],
+          ['btn-appearance', 'Aa 表示', 'Aa']
+        ];
+        labelMap.forEach(([id, desk, mob]) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = isMobile ? mob : desk;
+        });
+      };
+      syncMobileLabels();
+      window.addEventListener('resize', syncMobileLabels, { passive: true });
+
       // Bottom thumb-friendly navigation bar (shown on mobile viewports via CSS)
       if (!document.getElementById('mobile-bottom-nav')) {
         const nav = document.createElement('nav');

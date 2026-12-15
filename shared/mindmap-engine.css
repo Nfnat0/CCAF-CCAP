@@ -525,3 +525,52 @@
   flex-wrap: wrap;
   gap: 8px;
 }
+
+@media (max-width: 760px) {
+  .mm-toolbar {
+    position: relative;
+    top: 0;
+    padding: 10px 12px;
+    gap: 8px;
+    background: var(--bg-paper);
+  }
+
+  .mm-title {
+    font-size: 1rem;
+  }
+
+  .mm-zoom-controls {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .mm-slider {
+    width: 84px;
+  }
+
+  .mm-btn {
+    padding: 6px 8px;
+    font-size: 0.75rem;
+    min-height: 32px;
+  }
+
+  .mm-filter-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+
+  .mm-scenario-chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .mm-scenario-chips::-webkit-scrollbar { display: none; }
+
+  .mm-hint-bar {
+    padding: 8px 12px;
+    font-size: 0.72rem;
+  }
+}
